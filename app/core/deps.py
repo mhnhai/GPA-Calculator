@@ -22,7 +22,7 @@ async def get_current_user(
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         username: str | None = payload.get("sub")
-        if username is None:
+        if username is None or payload.get("type", "access") != "access":
             raise credentials_exception
         token_data = TokenData(username=username)
     except JWTError:
