@@ -25,6 +25,7 @@ class SemesterUpdate(BaseModel):
 class SemesterResponse(SemesterBase):
     id: int
     user_id: int
+    max_credits: int
     created_at: datetime
     courses: List[CourseResponse] = []
 

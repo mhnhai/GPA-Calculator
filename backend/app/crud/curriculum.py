@@ -90,7 +90,11 @@ def get_curriculum_by_major(
 ) -> List[CurriculumItem]:
     return (
         db.query(CurriculumItem)
-        .options(joinedload(CurriculumItem.course), joinedload(CurriculumItem.major))
+        .options(
+            joinedload(CurriculumItem.course),
+            joinedload(CurriculumItem.major),
+            joinedload(CurriculumItem.group),
+        )
         .filter(CurriculumItem.major_id == major_id)
         .all()
     )
@@ -117,27 +121,50 @@ def _courses_for_majors(db: Session, major_ids: List[int]) -> List[CourseCatalog
     courses = []
     seen = set()
     for item in items:
-        if item.course and item.course.id not in seen:
+        if (
+            item.course
+            and not item.course.is_conditional
+            and item.course.id not in seen
+        ):
             seen.add(item.course.id)
             courses.append(item.course)
     return sorted(courses, key=lambda c: c.course_code)
 
 
-def get_user_curriculum(db: Session, user: User) -> UserCurriculumResponse:
-    common_majors = (
+def _common_major_ids(db: Session, major: Optional[Major]) -> List[int]:
+    """Nhóm môn chung của một ngành: nhóm gốc cùng các nhóm cha của ngành."""
+    root_commons = (
         db.query(Major)
-        .filter(Major.major_type == "common", Major.is_active == True)  # noqa: E712
+        .filter(
+            Major.major_type == "common",
+            Major.parent_id.is_(None),
+            Major.is_active == True,  # noqa: E712
+        )
         .all()
     )
-    common_ids = [m.id for m in common_majors]
-    common_courses = _courses_for_majors(db, common_ids)
+    ids = [m.id for m in root_commons]
 
+    visited: Set[int] = {major.id} if major else set()
+    parent_id = major.parent_id if major else None
+    while parent_id and parent_id not in visited:
+        visited.add(parent_id)
+        parent = db.query(Major).filter(Major.id == parent_id).first()
+        if not parent:
+            break
+        if parent.is_active and parent.id not in ids:
+            ids.append(parent.id)
+        parent_id = parent.parent_id
+    return ids
+
+
+def get_user_curriculum(db: Session, user: User) -> UserCurriculumResponse:
+    """CTĐT của user, không gồm học phần điều kiện (không tính GPA)."""
     major = None
-    major_courses: List[CourseCatalog] = []
     if user.major_id:
         major = db.query(Major).filter(Major.id == user.major_id).first()
-        if major:
-            major_courses = _courses_for_majors(db, [major.id])
+
+    common_courses = _courses_for_majors(db, _common_major_ids(db, major))
+    major_courses = _courses_for_majors(db, [major.id]) if major else []
 
     seen = set()
     all_courses: List[CourseCatalog] = []

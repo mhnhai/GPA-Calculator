@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: GPA Calculator",
+  "extensions": {
+    "shadows": [
+      { "name": "dialog", "value": "0 25px 50px -12px rgba(0,0,0,0.3)", "purpose": "Chỉ dùng cho hộp thoại." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Hộp thoại, 200ms." },
+      { "name": "row", "value": "180ms", "purpose": "Hàng thêm hoặc xóa." },
+      { "name": "gpa-count", "value": "400ms ease-out", "purpose": "GPA đếm khi dữ liệu đổi." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính của khối.",
+      "html": "<button class=\"ds-btn\">Thêm học kỳ</button>",
+      "css": ".ds-btn{height:36px;padding:0 14px;border:0;border-radius:6px;background:#4f46e5;color:#fff;font:500 14px 'IBM Plex Sans',system-ui,sans-serif;transition:background 150ms}.ds-btn:hover{background:#4338ca}.ds-btn:focus-visible{outline:2px solid #4338ca;outline-offset:2px}"
+    },
+    {
+      "name": "Ô nhập",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ô nhập và ô chọn.",
+      "html": "<input class=\"ds-input\" placeholder=\"VD: INT1001\">",
+      "css": ".ds-input{height:36px;padding:0 12px;border:1px solid #8a8a96;border-radius:6px;background:#fff;color:#18181d;font:400 14px 'IBM Plex Sans',system-ui,sans-serif}.ds-input:focus{outline:none;border-color:#4338ca;box-shadow:0 0 0 2px rgba(79,70,229,.3)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Sổ điểm đọc trong một lần liếc",
+    "keyCharacteristics": ["Số lớn bằng chữ đơn cách", "Bảng thật thay cho lưới thẻ", "Điện thoại là màn hình chính"],
+    "rules": [
+      { "name": "Quy tắc màu có nghĩa", "body": "Ngoài màu nhấn, màu chỉ xuất hiện khi nói về điểm hoặc lỗi, và luôn đi kèm chữ.", "section": "colors" },
+      { "name": "Quy tắc chữ số", "body": "Điểm, GPA, tín chỉ và mã học phần dùng chữ đơn cách, số thẳng cột.", "section": "typography" }
+    ]
+  }
+}

@@ -1,3 +1,6 @@
+/** Màu lấy từ biến CSS trong src/index.css, tự đổi theo theme. */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -7,47 +10,43 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        'display': ['Playfair Display', 'serif'],
-        'body': ['Source Sans 3', 'sans-serif'],
-        'mono': ['JetBrains Mono', 'monospace'],
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-          950: '#082f49',
+        canvas: token('canvas'),
+        surface: token('surface'),
+        subtle: token('subtle'),
+        line: {
+          DEFAULT: token('line'),
+          strong: token('line-strong'),
+        },
+        control: token('control'),
+        fg: {
+          DEFAULT: token('fg'),
+          muted: token('fg-muted'),
         },
         accent: {
-          gold: '#f59e0b',
-          emerald: '#10b981',
-          rose: '#f43f5e',
-          violet: '#8b5cf6',
-        }
+          DEFAULT: token('accent'),
+          hover: token('accent-hover'),
+          fg: token('accent-fg'),
+          text: token('accent-text'),
+        },
+        danger: token('danger'),
+        success: token('success'),
+        warning: token('warning'),
+        grade: {
+          a: token('grade-a'),
+          'b-plus': token('grade-b-plus'),
+          b: token('grade-b'),
+          'c-plus': token('grade-c-plus'),
+          c: token('grade-c'),
+          'd-plus': token('grade-d-plus'),
+          d: token('grade-d'),
+          f: token('grade-f'),
+        },
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'mesh-gradient': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      },
-      animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        }
-      }
     },
   },
   plugins: [],
 }
-

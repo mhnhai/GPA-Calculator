@@ -1,17 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../api/axios';
-import toast from 'react-hot-toast';
-import { Loader2, Lock, Save, UserRound } from 'lucide-react';
-
-function getErrorMessage(error, fallback) {
-  const detail = error.response?.data?.detail;
-  if (typeof detail === 'string') return detail;
-  if (Array.isArray(detail)) {
-    return detail.map((item) => item.msg || JSON.stringify(item)).join(', ');
-  }
-  return fallback;
-}
+import notify from '../utils/notify';
+import { Loader2 } from 'lucide-react';
+import Spinner from '../components/Spinner';
+import { getErrorMessage } from '../utils/errors';
 
 function Profile() {
   const { user, updateUser } = useAuth();
@@ -34,7 +27,7 @@ function Profile() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!email.trim()) {
-      toast.error('Email không được để trống');
+      notify.warning('Email không được để trống');
       return;
     }
     setSavingProfile(true);
@@ -44,9 +37,9 @@ function Profile() {
         email: email.trim(),
       });
       updateUser(res.data);
-      toast.success('Cập nhật hồ sơ thành công');
+      notify.success('Cập nhật hồ sơ thành công');
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Cập nhật hồ sơ thất bại'));
+      notify.error(getErrorMessage(error, 'Cập nhật hồ sơ thất bại'));
     } finally {
       setSavingProfile(false);
     }
@@ -55,15 +48,15 @@ function Profile() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     if (!oldPassword || !newPassword || !confirmPassword) {
-      toast.error('Vui lòng nhập đầy đủ thông tin mật khẩu');
+      notify.warning('Vui lòng nhập đầy đủ thông tin mật khẩu');
       return;
     }
     if (newPassword.length < 6) {
-      toast.error('Mật khẩu mới phải có ít nhất 6 ký tự');
+      notify.warning('Mật khẩu mới phải có ít nhất 6 ký tự');
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error('Mật khẩu xác nhận không khớp');
+      notify.warning('Mật khẩu xác nhận không khớp');
       return;
     }
     setSavingPassword(true);
@@ -73,139 +66,98 @@ function Profile() {
         new_password: newPassword,
         confirm_password: confirmPassword,
       });
-      toast.success('Đổi mật khẩu thành công');
+      notify.success('Đổi mật khẩu thành công');
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Đổi mật khẩu thất bại'));
+      notify.error(getErrorMessage(error, 'Đổi mật khẩu thất bại'));
     } finally {
       setSavingPassword(false);
     }
   };
 
   if (!user) {
-    return (
-      <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-primary-400" />
-      </div>
-    );
+    return <Spinner />;
   }
 
+  // Thông tin chỉ xem, không sửa được.
+  const accountInfo = [
+    { label: 'Tên đăng nhập', value: user.username || '' },
+    {
+      label: 'Khóa học',
+      value: user.cohort
+        ? `${user.cohort.code}${user.cohort.name ? ` - ${user.cohort.name}` : ''}`
+        : 'Chưa gán',
+    },
+    { label: 'Ngành học', value: user.major?.name || 'Chưa gán' },
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-white mb-2">Hồ sơ người dùng</h1>
-        <p className="text-slate-400">Xem và cập nhật thông tin tài khoản của bạn</p>
-      </div>
+    <div className="max-w-2xl space-y-5 md:space-y-6">
+      <h1 className="page-title">Hồ sơ</h1>
 
-      <section className="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-emerald to-primary-500 flex items-center justify-center">
-            <UserRound className="w-5 h-5 text-white" />
-          </div>
-          <h2 className="text-xl font-semibold text-white">Thông tin cá nhân</h2>
-        </div>
+      <section className="panel">
+        <h2 className="section-title border-b border-line p-4">Thông tin cá nhân</h2>
 
-        <form onSubmit={handleSaveProfile} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Tên đăng nhập
-              </label>
-              <input
-                type="text"
-                className="input-field opacity-70 cursor-not-allowed"
-                value={user.username || ''}
-                disabled
-                readOnly
-              />
+        <dl className="divide-y divide-line border-b border-line">
+          {accountInfo.map((item) => (
+            <div key={item.label} className="flex flex-wrap justify-between gap-x-4 px-4 py-2.5">
+              <dt className="text-fg-muted">{item.label}</dt>
+              <dd className="break-words font-medium">{item.value}</dd>
             </div>
+          ))}
+        </dl>
+
+        <form onSubmit={handleSaveProfile} className="space-y-4 p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
+              <label htmlFor="profile-name" className="field-label">
                 Họ và tên
               </label>
               <input
+                id="profile-name"
                 type="text"
                 className="input-field"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Nguyễn Văn A"
+                autoComplete="name"
               />
             </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-300 mb-2">
+            <div>
+              <label htmlFor="profile-email" className="field-label">
                 Email
               </label>
               <input
+                id="profile-email"
                 type="email"
                 className="input-field"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
                 required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Khóa học
-              </label>
-              <input
-                type="text"
-                className="input-field opacity-70 cursor-not-allowed"
-                value={
-                  user.cohort
-                    ? `${user.cohort.code}${user.cohort.name ? ` - ${user.cohort.name}` : ''}`
-                    : 'Chưa gán'
-                }
-                disabled
-                readOnly
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Ngành học
-              </label>
-              <input
-                type="text"
-                className="input-field opacity-70 cursor-not-allowed"
-                value={user.major?.name || 'Chưa gán'}
-                disabled
-                readOnly
               />
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={savingProfile}
-            className="btn-primary inline-flex items-center gap-2"
-          >
-            {savingProfile ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <>
-                <Save className="w-5 h-5" />
-                Lưu thay đổi
-              </>
-            )}
+          <button type="submit" disabled={savingProfile} className="btn-primary">
+            {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
+            Lưu thay đổi
           </button>
         </form>
       </section>
 
-      <section className="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-accent-violet flex items-center justify-center">
-            <Lock className="w-5 h-5 text-white" />
-          </div>
-          <h2 className="text-xl font-semibold text-white">Đổi mật khẩu</h2>
-        </div>
+      <section className="panel">
+        <h2 className="section-title border-b border-line p-4">Đổi mật khẩu</h2>
 
-        <form onSubmit={handleChangePassword} className="space-y-5 max-w-md">
+        <form onSubmit={handleChangePassword} className="max-w-sm space-y-4 p-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label htmlFor="old-password" className="field-label">
               Mật khẩu cũ
             </label>
             <input
+              id="old-password"
               type="password"
               className="input-field"
               value={oldPassword}
@@ -215,10 +167,11 @@ function Profile() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label htmlFor="new-password" className="field-label">
               Mật khẩu mới
             </label>
             <input
+              id="new-password"
               type="password"
               className="input-field"
               value={newPassword}
@@ -228,10 +181,11 @@ function Profile() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label htmlFor="confirm-password" className="field-label">
               Nhập lại mật khẩu mới
             </label>
             <input
+              id="confirm-password"
               type="password"
               className="input-field"
               value={confirmPassword}
@@ -240,19 +194,9 @@ function Profile() {
               autoComplete="new-password"
             />
           </div>
-          <button
-            type="submit"
-            disabled={savingPassword}
-            className="btn-primary inline-flex items-center gap-2"
-          >
-            {savingPassword ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <>
-                <Lock className="w-5 h-5" />
-                Đổi mật khẩu
-              </>
-            )}
+          <button type="submit" disabled={savingPassword} className="btn-primary">
+            {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
+            Đổi mật khẩu
           </button>
         </form>
       </section>

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy import Column, Integer, String, Boolean, false
 
 from app.db.base import Base
 
@@ -13,3 +13,7 @@ class CourseCatalog(Base):
     course_name = Column(String, nullable=False)
     credits = Column(Integer, nullable=False)
     is_active = Column(Boolean, default=True)
+    # Học phần điều kiện (*): không đưa vào danh sách chọn môn tính GPA
+    is_conditional = Column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )

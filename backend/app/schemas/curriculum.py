@@ -17,10 +17,23 @@ class CurriculumBulkCreate(BaseModel):
     course_catalog_ids: List[int]
 
 
+class CourseGroupResponse(BaseModel):
+    id: int
+    code: str
+    name: str
+    sort_order: int
+
+    class Config:
+        from_attributes = True
+
+
 class CurriculumItemResponse(BaseModel):
     id: int
     major_id: int
     course_catalog_id: int
+    group_id: Optional[int] = None
+    branch: Optional[str] = None
+    group: Optional[CourseGroupResponse] = None
     created_at: datetime
     course: Optional[CourseCatalogResponse] = None
     major: Optional[MajorResponse] = None

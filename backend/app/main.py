@@ -10,8 +10,10 @@ from app.models import (  # noqa: F401
     Cohort,
     Course,
     CourseCatalog,
+    CourseGroup,
     CurriculumItem,
     Major,
+    MajorGroupRequirement,
     PasswordResetOTP,
     Semester,
     User,
@@ -25,6 +27,7 @@ from app.routers import (
     gpa,
     majors,
     semesters,
+    transcripts,
 )
 from app.seed.academic import seed_academic_structure
 from app.seed.catalog import seed_catalog
@@ -45,14 +48,15 @@ def init_db() -> None:
             print(f"✅ Đã thêm {academic['cohorts']} khóa học")
         if academic["majors"]:
             print(f"✅ Đã thêm {academic['majors']} ngành học")
-        if academic["common_curriculum"]:
-            print(f"✅ Đã gắn {academic['common_curriculum']} môn vào CTĐT chung")
-        if academic.get("law_curriculum"):
-            print(f"✅ Đã gắn {academic['law_curriculum']} môn vào CTĐT Luật tư pháp")
-        if academic.get("law_admin_curriculum"):
-            print(f"✅ Đã gắn {academic['law_admin_curriculum']} môn vào CTĐT Luật hành chính")
-        if academic.get("chem_curriculum"):
-            print(f"✅ Đã gắn {academic['chem_curriculum']} môn vào CTĐT Hóa học")
+        if academic["course_groups"]:
+            print(f"✅ Đã thêm {academic['course_groups']} nhóm học phần")
+        curriculum_stats = academic["curriculum"]
+        if any(curriculum_stats.values()):
+            print(
+                f"✅ Đồng bộ CTĐT: thêm {curriculum_stats['added']}, "
+                f"sửa {curriculum_stats['updated']}, "
+                f"xóa {curriculum_stats['removed']} mục"
+            )
 
     finally:
         db.close()
@@ -88,6 +92,7 @@ app.include_router(catalog.router)
 app.include_router(cohorts.router)
 app.include_router(majors.router)
 app.include_router(curriculum.router)
+app.include_router(transcripts.router)
 
 
 @app.get("/")

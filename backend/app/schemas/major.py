@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 MajorType = Literal["common", "specific"]
 
@@ -12,6 +12,7 @@ class MajorBase(BaseModel):
     major_type: MajorType = "specific"
     description: Optional[str] = None
     cohort_id: Optional[int] = None
+    required_credits: Optional[int] = Field(None, ge=0)
     is_active: bool = True
 
     @field_validator("major_type")
@@ -40,6 +41,7 @@ class MajorUpdate(BaseModel):
     major_type: Optional[MajorType] = None
     description: Optional[str] = None
     cohort_id: Optional[int] = None
+    required_credits: Optional[int] = Field(None, ge=0)
     is_active: Optional[bool] = None
 
 
@@ -50,6 +52,8 @@ class MajorResponse(BaseModel):
     major_type: MajorType
     description: Optional[str] = None
     cohort_id: Optional[int] = None
+    parent_id: Optional[int] = None
+    required_credits: Optional[int] = None
     is_active: bool = True
     created_at: datetime
 

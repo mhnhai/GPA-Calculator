@@ -217,4 +217,81 @@ COURSE_CATALOG = [
     ("TN338", "Luận văn tốt nghiệp - Hóa học", 10),
     ("TN246", "Tiểu luận tốt nghiệp - Hóa học", 4),
     ("TN575", "Thực tập cơ sở - Hóa học", 6),
+
+    # ========== HỌC PHẦN ĐIỀU KIỆN (*) ==========
+
+    # Giáo dục quốc phòng, thể chất
+    ("QP010E", "Giáo dục quốc phòng và An ninh 1", 2),
+    ("QP011E", "Giáo dục quốc phòng và An ninh 2", 2),
+    ("QP012", "Giáo dục quốc phòng và An ninh 3", 2),
+    ("QP013", "Giáo dục quốc phòng và An ninh 4", 2),
+    ("TC100", "Giáo dục thể chất 1+2+3", 3),
+
+    # Ngoại ngữ
+    ("XH023", "Anh văn căn bản 1", 4),
+    ("XH024", "Anh văn căn bản 2", 3),
+    ("XH025", "Anh văn căn bản 3", 3),
+    ("XH031", "Anh văn tăng cường 1", 4),
+    ("XH032", "Anh văn tăng cường 2", 3),
+    ("XH033", "Anh văn tăng cường 3", 3),
+    ("FL001", "Pháp văn căn bản 1", 4),
+    ("FL002", "Pháp văn căn bản 2", 3),
+    ("FL003", "Pháp văn căn bản 3", 3),
+    ("FL007", "Pháp văn tăng cường 1", 4),
+    ("FL008", "Pháp văn tăng cường 2", 3),
+    ("FL009", "Pháp văn tăng cường 3", 3),
+
+    # Tin học, năng lực số
+    ("TN033", "Tin học căn bản", 1),
+    ("TN034", "Thực hành Tin học căn bản", 2),
+    ("CT003", "Năng lực số ứng dụng", 1),
+    ("CT004", "Thực hành Năng lực số ứng dụng", 2),
+
+    # ========== BIẾN THỂ MÃ ==========
+    ("KN001", "Kỹ năng mềm", 2),
+
+    # ========== LUẬT TƯ PHÁP ==========
+
+    # Cơ sở ngành
+    ("KL127E", "Luật hành chính", 3),
+    ("KL130", "Luật dân sự: lý luận chung về luật dân sự", 2),
+
+    # Chuyên ngành bắt buộc
+    ("KL222", "Luật hình sự: Những vấn đề lý luận về tội phạm", 2),
+    ("KL223", "Luật hình sự: Những vấn đề lý luận về hình phạt", 2),
+    ("KL203", "Luật hình sự: Định tội và định khung hình phạt", 3),
+    ("KL224", "Luật dân sự: Tài sản, quyền sở hữu và quyền thừa kế", 3),
+    ("KL204", "Luật dân sự: Nghĩa vụ dân sự và hợp đồng dân sự", 3),
+    ("KL225", "Những vấn đề lý luận chung về luật tố tụng hình sự", 2),
+    ("KL205", "Trình tự, thủ tục giải quyết vụ án hình sự", 3),
+    ("KL226", "Những vấn đề lý luận chung về luật tố tụng dân sự", 2),
+    ("KL206", "Trình tự, thủ tục giải quyết vụ việc dân sự", 3),
+    ("KL207", "Pháp luật về quan hệ hôn nhân và quan hệ gia đình", 3),
+    ("KL344E", "Bảo đảm nghĩa vụ", 2),
+    ("KL401", "Tội phạm học", 2),
+    ("KL208E", "Luật hình sự quốc tế", 2),
+
+    # Tự chọn chuyên ngành 1
+    ("KL108E", "Luật dân sự La Mã", 2),
+    ("KL403", "Giám định pháp y", 2),
+    ("KL400", "Khoa học điều tra hình sự", 2),
+    ("KL410E", "Luật về bất động sản", 2),
+    ("KL429E", "Luật trách nhiệm dân sự", 2),
+    ("KL428E", "Pháp luật về kinh doanh bảo hiểm", 2),
+
+    # Chuyên đề tốt nghiệp
+    ("KL412", "Chuyên đề luật hình sự và tố tụng hình sự", 2),
+    ("KL413E", "Chuyên đề luật dân sự và tố tụng dân sự", 2),
+    ("KL414E", "Chuyên đề luật thương mại và tố tụng thương mại", 2),
+    ("KL415E", "Chuyên đề luật hành chính và tố tụng hành chính", 2),
+    ("KL416E", "Chuyên đề luật sở hữu trí tuệ và chuyển giao công nghệ", 2),
+    ("KL417E", "Pháp luật về bảo vệ quyền lợi người tiêu dùng", 2),
 ]
+
+# Học phần điều kiện (*)
+CONDITIONAL_COURSE_CODES = {
+    "QP010E", "QP011E", "QP012", "QP013", "TC100",
+    "XH023", "XH024", "XH025", "XH031", "XH032", "XH033",
+    "FL001", "FL002", "FL003", "FL007", "FL008", "FL009",
+    "TN033", "TN034", "CT003", "CT004",
+}

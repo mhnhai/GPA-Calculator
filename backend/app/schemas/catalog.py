@@ -12,6 +12,7 @@ class CourseCatalogBase(BaseModel):
 class CourseCatalogResponse(CourseCatalogBase):
     id: int
     is_active: bool
+    is_conditional: bool = False
 
     class Config:
         from_attributes = True

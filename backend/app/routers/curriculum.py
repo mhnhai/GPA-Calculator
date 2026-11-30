@@ -21,7 +21,11 @@ router = APIRouter(prefix="/api/curriculum", tags=["Curriculum"])
 def _get_item(db: Session, item_id: int) -> CurriculumItem | None:
     return (
         db.query(CurriculumItem)
-        .options(joinedload(CurriculumItem.course), joinedload(CurriculumItem.major))
+        .options(
+            joinedload(CurriculumItem.course),
+            joinedload(CurriculumItem.major),
+            joinedload(CurriculumItem.group),
+        )
         .filter(CurriculumItem.id == item_id)
         .first()
     )

@@ -90,11 +90,29 @@ export const gpaAPI = {
   getGradeTable: () => api.get('/api/gpa/grade-table'),
 };
 
+// Transcript API (nhập bảng điểm PDF)
+export const transcriptAPI = {
+  preview: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/api/transcripts/preview', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+  import: (data) => api.post('/api/transcripts/import', data),
+};
+
 // Catalog API
 export const catalogAPI = {
   getAll: (search = '') => api.get(`/api/catalog/${search ? `?search=${encodeURIComponent(search)}` : ''}`),
   bulkAdd: (data) => api.post('/api/catalog/bulk-add', data),
   getCount: () => api.get('/api/catalog/count'),
+};
+
+// Curriculum API (chương trình đào tạo)
+export const curriculumAPI = {
+  // Môn chung + môn ngành của user đang đăng nhập.
+  getMine: () => api.get('/api/curriculum/me'),
 };
 
 // Cohort API (khóa học)

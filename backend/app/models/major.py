@@ -11,6 +11,9 @@ class Major(Base):
     - major_type = "common": môn chung, cohort_id = NULL (áp dụng mọi khóa)
     - major_type = "specific": ngành riêng, bắt buộc có cohort_id
       ví dụ: Luật tư pháp chỉ thuộc K50, Hóa học chỉ thuộc K51
+    - parent_id: nhóm môn chung mà ngành kế thừa
+      ví dụ: Luật tư pháp → Môn chung ngành Luật → Môn học chung
+    - required_credits: số tín chỉ cần để tốt nghiệp (NULL với nhóm môn chung)
     """
 
     __tablename__ = "majors"
@@ -21,12 +24,19 @@ class Major(Base):
     major_type = Column(String, nullable=False, default="specific")  # common | specific
     description = Column(String, nullable=True)
     cohort_id = Column(Integer, ForeignKey("cohorts.id"), nullable=True, index=True)
+    parent_id = Column(Integer, ForeignKey("majors.id"), nullable=True, index=True)
+    required_credits = Column(Integer, nullable=True)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     cohort = relationship("Cohort", back_populates="majors")
     curriculum_items = relationship(
         "CurriculumItem",
+        back_populates="major",
+        cascade="all, delete-orphan",
+    )
+    group_requirements = relationship(
+        "MajorGroupRequirement",
         back_populates="major",
         cascade="all, delete-orphan",
     )

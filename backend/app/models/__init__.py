@@ -5,6 +5,7 @@ from app.models.catalog import CourseCatalog
 from app.models.cohort import Cohort
 from app.models.major import Major
 from app.models.curriculum import CurriculumItem
+from app.models.course_group import CourseGroup, MajorGroupRequirement
 from app.models.password_reset import PasswordResetOTP
 
 __all__ = [
@@ -15,5 +16,7 @@ __all__ = [
     "Cohort",
     "Major",
     "CurriculumItem",
+    "CourseGroup",
+    "MajorGroupRequirement",
     "PasswordResetOTP",
 ]

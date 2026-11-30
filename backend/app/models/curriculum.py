@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, ForeignKey, DateTime, UniqueConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -21,7 +21,14 @@ class CurriculumItem(Base):
     course_catalog_id = Column(
         Integer, ForeignKey("course_catalog.id"), nullable=False, index=True
     )
+    # NULL = học phần bắt buộc; có giá trị = thuộc nhóm tự chọn
+    group_id = Column(
+        Integer, ForeignKey("course_groups.id"), nullable=True, index=True
+    )
+    # Nhánh trong nhóm, ví dụ "Anh văn căn bản" (chỉ chọn một nhánh)
+    branch = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     major = relationship("Major", back_populates="curriculum_items")
     course = relationship("CourseCatalog")
+    group = relationship("CourseGroup")

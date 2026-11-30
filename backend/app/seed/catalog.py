@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.catalog import CourseCatalog
-from app.seed.catalog_data import COURSE_CATALOG
+from app.seed.catalog_data import CONDITIONAL_COURSE_CODES, COURSE_CATALOG
 
 
 def seed_catalog(db: Session) -> int:
@@ -10,6 +10,7 @@ def seed_catalog(db: Session) -> int:
     updated = 0
 
     for course_code, course_name, credits in COURSE_CATALOG:
+        is_conditional = course_code in CONDITIONAL_COURSE_CODES
         existing = (
             db.query(CourseCatalog)
             .filter(CourseCatalog.course_code == course_code)
@@ -17,9 +18,14 @@ def seed_catalog(db: Session) -> int:
         )
 
         if existing:
-            if existing.course_name != course_name or existing.credits != credits:
+            if (
+                existing.course_name != course_name
+                or existing.credits != credits
+                or existing.is_conditional != is_conditional
+            ):
                 existing.course_name = course_name
                 existing.credits = credits
+                existing.is_conditional = is_conditional
                 updated += 1
         else:
             db.add(
@@ -28,6 +34,7 @@ def seed_catalog(db: Session) -> int:
                     course_name=course_name,
                     credits=credits,
                     is_active=True,
+                    is_conditional=is_conditional,
                 )
             )
             added += 1
