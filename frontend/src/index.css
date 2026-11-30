@@ -1,0 +1,359 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark theme (default) */
+:root,
+.dark {
+  --bg-gradient: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1e1b4b 100%);
+  --gradient-card: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+  --glow-primary: 0 0 40px rgba(56, 189, 248, 0.15);
+  
+  /* Colors */
+  --color-bg: #0f172a;
+  --color-bg-secondary: #1e293b;
+  --color-bg-tertiary: rgba(15, 23, 42, 0.6);
+  --color-text: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #64748b;
+  --color-border: rgba(148, 163, 184, 0.2);
+  --color-border-hover: rgba(148, 163, 184, 0.4);
+  
+  /* Glass */
+  --glass-bg: rgba(15, 23, 42, 0.7);
+  --glass-border: rgba(148, 163, 184, 0.1);
+  
+  /* Buttons */
+  --btn-secondary-bg: rgba(30, 41, 59, 0.8);
+  --btn-secondary-hover: rgba(51, 65, 85, 0.8);
+  
+  /* Scrollbar */
+  --scrollbar-track: #0f172a;
+  
+  /* Gradient border */
+  --gradient-border-bg: linear-gradient(145deg, #1e293b, #0f172a);
+}
+
+/* Light theme */
+.light {
+  --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #ede9fe 100%);
+  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.95));
+  --glow-primary: 0 4px 20px rgba(14, 165, 233, 0.1);
+  
+  /* Colors */
+  --color-bg: #f8fafc;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: rgba(241, 245, 249, 0.9);
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+  --color-border: rgba(71, 85, 105, 0.2);
+  --color-border-hover: rgba(71, 85, 105, 0.4);
+  
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(71, 85, 105, 0.15);
+  
+  /* Buttons */
+  --btn-secondary-bg: rgba(241, 245, 249, 0.9);
+  --btn-secondary-hover: rgba(226, 232, 240, 0.9);
+  
+  /* Scrollbar */
+  --scrollbar-track: #e2e8f0;
+  
+  /* Gradient border */
+  --gradient-border-bg: linear-gradient(145deg, #ffffff, #f1f5f9);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg-gradient);
+  min-height: 100vh;
+  color: var(--color-text);
+  overflow-x: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #38bdf8, #8b5cf6);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #0ea5e9, #7c3aed);
+}
+
+/* Background pattern */
+.bg-pattern {
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+/* Glass morphism effect */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.glass-card {
+  background: var(--gradient-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glow-primary);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Light theme specific card shadow */
+.light .glass-card {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Animated gradient border */
+.gradient-border {
+  position: relative;
+  background: var(--gradient-border-bg);
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6, #10b981);
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Button styles */
+.btn-primary {
+  @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300;
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+  color: white;
+  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(14, 165, 233, 0.4);
+}
+
+.btn-secondary {
+  @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300;
+  background: var(--btn-secondary-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover {
+  background: var(--btn-secondary-hover);
+  border-color: var(--color-border-hover);
+}
+
+/* Input styles */
+.input-field {
+  @apply w-full px-4 py-3 rounded-xl transition-all duration-300 outline-none;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.input-field:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+.input-field::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Select styles for light/dark */
+select.input-field {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text);
+}
+
+select.input-field option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+}
+
+/* Grade colors - same for both themes for consistency */
+.grade-a { color: #10b981; }
+.grade-b-plus { color: #22c55e; }
+.grade-b { color: #84cc16; }
+.grade-c-plus { color: #eab308; }
+.grade-c { color: #f59e0b; }
+.grade-d-plus { color: #f97316; }
+.grade-d { color: #ef4444; }
+.grade-f { color: #dc2626; }
+
+/* Animation classes */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger animation delay utility */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+
+/* Toast theme */
+.toast-theme {
+  background: var(--color-bg-secondary) !important;
+  color: var(--color-text) !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+/* ========== LIGHT THEME OVERRIDES ========== */
+
+/* Text colors */
+.light .text-white { color: #1e293b; }
+.light .text-slate-300 { color: #334155; }
+.light .text-slate-400 { color: #475569; }
+.light .text-slate-500 { color: #64748b; }
+.light .text-slate-600 { color: #475569; }
+
+/* Keep gradient text working in light mode */
+.light .bg-clip-text.text-transparent { color: transparent; }
+
+/* Background colors */
+.light .bg-slate-800 { background: #ffffff; }
+.light .bg-slate-900 { background: #f8fafc; }
+.light .bg-slate-800\/30 { background: rgba(241, 245, 249, 0.8); }
+.light .bg-slate-800\/40 { background: rgba(255, 255, 255, 0.9); }
+.light .bg-slate-800\/50 { background: rgba(241, 245, 249, 0.8); }
+.light .bg-slate-900\/50 { background: rgba(226, 232, 240, 0.8); }
+.light .bg-slate-700\/50 { background: rgba(203, 213, 225, 0.5); }
+
+/* Border colors */
+.light .border-slate-700 { border-color: #e2e8f0; }
+.light .border-slate-700\/30 { border-color: rgba(203, 213, 225, 0.5); }
+.light .border-slate-700\/50 { border-color: rgba(203, 213, 225, 0.6); }
+
+/* Hover states */
+.light .hover\:text-white:hover { color: #0f172a; }
+.light .hover\:bg-slate-700\/50:hover { background: rgba(226, 232, 240, 0.8); }
+.light .hover\:bg-slate-800\/50:hover { background: rgba(226, 232, 240, 0.8); }
+.light .hover\:bg-slate-800\/30:hover { background: rgba(226, 232, 240, 0.6); }
+.light .hover\:border-primary-500\/30:hover { border-color: rgba(14, 165, 233, 0.4); }
+
+/* Modal overlay */
+.light .bg-black\/60 { background: rgba(100, 116, 139, 0.5); }
+
+/* Empty state */
+.light .bg-slate-800.flex.items-center.justify-center { background: #f1f5f9; }
+
+/* Specific component overrides */
+.light .glass-card .bg-slate-800\/40 { 
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Primary colors should stay vibrant */
+.light .text-primary-300 { color: #0284c7; }
+.light .text-primary-400 { color: #0ea5e9; }
+
+/* Keep action button colors */
+.light .text-blue-400 { color: #2563eb; }
+.light .text-red-400 { color: #dc2626; }
+.light .hover\:bg-blue-500\/10:hover { background: rgba(37, 99, 235, 0.1); }
+.light .hover\:bg-red-500\/10:hover { background: rgba(220, 38, 38, 0.1); }
+
+/* Stats card background */
+.light .bg-slate-700\/50 { background: rgba(226, 232, 240, 0.6); }
+
+/* Dropdown/Select */
+.light select option { background: #ffffff; }
+
+/* Table rows */
+.light tr.border-b { border-color: #e2e8f0; }
+.light tr:hover { background: rgba(241, 245, 249, 0.5); }
+
+/* Navigation active state */
+.light .bg-primary-500\/20 { background: rgba(14, 165, 233, 0.15); }
+.light .border-primary-500\/30 { border-color: rgba(14, 165, 233, 0.35); }
+
+/* Input placeholder */
+.light input::placeholder { color: #94a3b8; }
+
+/* Empty state icons */
+.light .rounded-full.bg-slate-800 { background: #e2e8f0; }
+.light .text-slate-600 { color: #64748b; }
+
+/* Preview box in modal */
+.light .bg-primary-500\/10 { background: rgba(14, 165, 233, 0.08); }
+
+/* Hover state for semester card */
+.light .hover\:text-primary-300:hover { color: #0284c7; }
+
+/* Fix amber hover for theme toggle */
+.light .hover\:text-amber-400:hover { color: #d97706; }
+.light .hover\:bg-amber-500\/10:hover { background: rgba(245, 158, 11, 0.1); }
+
+/* Progress bar background */
+.light .bg-slate-700\/50.rounded-full { background: #e2e8f0; }
+
+/* Fix user avatar text */
+.light .bg-gradient-to-br .text-white { color: #ffffff !important; }
+
+/* Header logo text - keep gradient */
+.light .font-display.bg-gradient-to-r { 
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Fix icons in gradient backgrounds to stay white */
+.light .rounded-xl.bg-gradient-to-br .text-white,
+.light .rounded-2xl.bg-gradient-to-br .text-white,
+.light .rounded-full.bg-gradient-to-br .text-white {
+  color: #ffffff !important;
+}
