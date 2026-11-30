@@ -1,0 +1,13 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 10:00 sáng giờ Việt Nam, mỗi ngày
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend va database
+        run: curl --fail --retry 5 --retry-delay 30 --retry-all-errors --max-time 90 https://be-gpa.onrender.com/health/db
