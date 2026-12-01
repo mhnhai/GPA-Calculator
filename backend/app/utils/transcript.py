@@ -215,6 +215,46 @@ def parse_pages(pages: list[list[dict]]) -> dict:
     return {"student": student, "semesters": semesters}
 
 
+def _major_key(name: str) -> str:
+    """
+    Khóa so sánh tên ngành: bỏ mã trong ngoặc, không phân biệt hoa thường,
+    khoảng trắng và vị trí đặt dấu (Hóa / Hoá).
+    """
+    text = unicodedata.normalize("NFD", re.sub(r"\([^)]*\)", " ", name).casefold())
+    words = []
+    for word in text.split():
+        letters = "".join(c for c in word if not unicodedata.combining(c))
+        marks = "".join(sorted(c for c in word if unicodedata.combining(c)))
+        words.append(letters + marks)
+    return " ".join(words)
+
+
+def check_major(student: dict, major_name: str | None) -> None:
+    """
+    Chỉ cho nhập bảng điểm đúng ngành của tài khoản.
+
+    Ngành của tài khoản phải trùng dòng "Ngành" hoặc "Chuyên ngành" trong file
+    (hai ngành Luật chỉ khác nhau ở dòng "Chuyên ngành").
+    """
+    if not major_name:
+        raise TranscriptError(
+            "Tài khoản chưa được gán ngành nên không thể nhập bảng điểm"
+        )
+    found = [
+        value for value in (student["specialization"], student["major"]) if value
+    ]
+    if not found:
+        raise TranscriptError(
+            "Không đọc được tên ngành trong file bảng điểm nên không thể đối chiếu"
+        )
+    if _major_key(major_name) not in {_major_key(value) for value in found}:
+        file_major = re.sub(r"\s*\([^)]*\)", "", found[0]).strip()
+        raise TranscriptError(
+            f"Bảng điểm thuộc ngành {file_major}, không khớp ngành {major_name} "
+            "của tài khoản"
+        )
+
+
 def parse_transcript(content: bytes) -> dict:
     """Đọc file PDF bảng điểm."""
     return parse_pages(extract_pages(content))

@@ -18,8 +18,6 @@ from app.models.major import Major
 from app.seed.curriculum_data import COURSE_GROUPS, CURRICULA, GROUP_REQUIREMENTS
 
 DEFAULT_COHORTS = [
-    ("K48", "Khóa 48"),
-    ("K49", "Khóa 49"),
     ("K50", "Khóa 50"),
     ("K51", "Khóa 51"),
     ("K52", "Khóa 52"),
