@@ -32,7 +32,7 @@ backend/app/
   routers/     endpoint HTTP, đổi lỗi thành HTTPException
   crud/        truy vấn và logic nghiệp vụ
   services/    tích hợp ngoài (email.py)
-  utils/       gpa.py: quy đổi điểm, tính GPA; transcript.py: đọc bảng điểm PDF
+  utils/       gpa.py: quy đổi điểm, tính GPA; transcript.py: đọc bảng điểm PDF; goal.py: tính mục tiêu GPA
   seed/        dữ liệu khởi tạo
 backend/sql/       script SQL chạy tay
 backend/scripts/   script tiện ích

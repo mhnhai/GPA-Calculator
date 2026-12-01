@@ -20,7 +20,7 @@ from app.core.security import get_password_hash
 from app.db.base import Base
 from app.db.session import get_db
 from app.models.user import User
-from app.routers import auth, curriculum, majors, transcripts
+from app.routers import auth, curriculum, goals, majors, transcripts
 
 SQLALCHEMY_DATABASE_URL = "sqlite://"
 
@@ -38,6 +38,7 @@ def create_test_app() -> FastAPI:
     app.include_router(curriculum.router)
     app.include_router(majors.router)
     app.include_router(transcripts.router)
+    app.include_router(goals.router)
 
     def override_get_db():
         db = TestingSessionLocal()

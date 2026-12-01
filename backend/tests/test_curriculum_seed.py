@@ -26,6 +26,10 @@ EXPECTED = {
         "GDTC": 1, "NGOAI_NGU": 12, "DAI_CUONG": 7, "NGOAI_NGU_CHUYEN_MON": 2,
         "CHUYEN_NGANH_1": 11, "CHUYEN_NGANH_2": 14,
     }),
+    "MATH": (103, 38, {
+        "GDTC": 1, "NGOAI_NGU": 12, "DAI_CUONG": 7, "NGOAI_NGU_CHUYEN_MON": 2,
+        "CHUYEN_NGANH_1": 17, "CHUYEN_NGANH_2": 10,
+    }),
 }
 
 
@@ -154,6 +158,18 @@ def test_my_curriculum_chem_excludes_law(client, seeded, test_user):
     codes = {c["course_code"] for c in response.json()["all_courses"]}
     assert {"ML014", "TN101"} <= codes
     assert not [c for c in codes if c.startswith("KL") and c != "KL001E"]
+
+
+def test_my_curriculum_math(client, seeded, test_user):
+    test_user.major_id = _major(seeded, "MATH").id
+    seeded.commit()
+
+    response = client.get("/api/curriculum/me", headers=_headers(test_user))
+
+    codes = {c["course_code"] for c in response.json()["all_courses"]}
+    assert {"ML014", "KL010E", "TN544", "TN360", "XH019"} <= codes
+    assert not codes & {"TN101", "KL101"}
+    assert not codes & CONDITIONAL_COURSE_CODES
 
 
 def test_my_curriculum_without_major(client, seeded, test_user):

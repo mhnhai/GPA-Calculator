@@ -1,7 +1,8 @@
 """Seed khóa học, ngành học (gắn theo khóa), nhóm học phần và CTĐT.
 
 Quy tắc:
-- Ngành riêng gắn 1 khóa: K50 → Luật tư pháp / Luật hành chính; K51 → Hóa học
+- Ngành riêng gắn 1 khóa: K50 → Luật tư pháp / Luật hành chính; K51 → Hóa học;
+  K52 → Toán ứng dụng
 - Môn chung nằm ở nhóm cha (cohort_id = NULL), ngành con kế thừa qua parent_id
 - CTĐT của các ngành khai báo trong curriculum_data được đồng bộ mỗi lần chạy:
   thêm mục thiếu, sửa mục sai và xóa mục thừa
@@ -27,7 +28,7 @@ DEFAULT_COHORTS = [
 # (code, name, major_type, description, cohort_code, parent_code, required_credits)
 # Nhóm cha phải đứng trước ngành con.
 DEFAULT_MAJORS = [
-    ("COMMON", "Môn học chung", "common", "Môn chung cả 3 ngành", None, None, None),
+    ("COMMON", "Môn học chung", "common", "Môn chung cả 4 ngành", None, None, None),
     (
         "LAW_COMMON", "Môn chung ngành Luật", "common",
         "Môn chung 2 chuyên ngành Luật", None, "COMMON", None,
@@ -41,6 +42,10 @@ DEFAULT_MAJORS = [
         "Ngành Luật hành chính — chỉ K50", "K50", "LAW_COMMON", 141,
     ),
     ("CHEM", "Hóa học", "specific", "Ngành Hóa học — chỉ K51", "K51", "COMMON", 141),
+    (
+        "MATH", "Toán ứng dụng", "specific",
+        "Ngành Toán ứng dụng — chỉ K52", "K52", "COMMON", 141,
+    ),
 ]
 
 

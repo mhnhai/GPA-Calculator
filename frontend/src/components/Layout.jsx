@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
   LayoutDashboard,
   Table,
+  Target,
   LogOut,
   GraduationCap,
   User,
@@ -13,6 +14,7 @@ import {
 
 const navItems = [
   { path: '/dashboard', label: 'Bảng điểm', icon: LayoutDashboard },
+  { path: '/goal', label: 'Mục tiêu', icon: Target },
   { path: '/grade-table', label: 'Bảng quy đổi', icon: Table },
   { path: '/profile', label: 'Hồ sơ', icon: User },
 ];
@@ -91,7 +93,7 @@ function Layout() {
       {/* Tab đáy trên điện thoại */}
       <nav
         aria-label="Điều hướng chính"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;

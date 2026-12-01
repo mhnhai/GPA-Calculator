@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -15,10 +15,18 @@ class User(Base):
     full_name = Column(String)
     cohort_id = Column(Integer, ForeignKey("cohorts.id"), nullable=True, index=True)
     major_id = Column(Integer, ForeignKey("majors.id"), nullable=True, index=True)
+    # Mục tiêu GPA tốt nghiệp; tổng tín chỉ NULL thì lấy theo ngành.
+    target_gpa = Column(Float, nullable=True)
+    target_total_credits = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     cohort = relationship("Cohort", back_populates="users")
     major = relationship("Major", back_populates="users")
+    planned_courses = relationship(
+        "PlannedCourse",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
     semesters = relationship(
         "Semester",
         back_populates="user",

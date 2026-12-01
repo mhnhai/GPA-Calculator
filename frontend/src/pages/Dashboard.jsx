@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import notify from '../utils/notify';
-import { gpaAPI, semesterAPI } from '../api/axios';
+import { gpaAPI, semesterAPI, goalAPI } from '../api/axios';
 import { Plus, Trash2, Edit3, RotateCcw, FileUp } from 'lucide-react';
 import AnimatedGPA from '../components/AnimatedGPA';
 import ImportTranscriptModal from '../components/ImportTranscriptModal';
@@ -86,9 +86,46 @@ function ClassificationBadge({ gpa }) {
   );
 }
 
+const GOAL_STATUS = {
+  reachable: { label: 'Còn đạt được', className: 'text-success' },
+  unreachable: { label: 'Chưa thể đạt', className: 'text-warning' },
+  missing_total: { label: 'Cần nhập tổng tín chỉ', className: 'text-warning' },
+};
+
+/** Mục tiêu GPA tốt nghiệp, dẫn sang trang Mục tiêu. */
+function GoalLine({ goal }) {
+  if (!goal) return null;
+  if (goal.target_gpa === null) {
+    return (
+      <p className="mt-2">
+        <Link to="/goal" className="link rounded">
+          Đặt mục tiêu GPA tốt nghiệp
+        </Link>
+      </p>
+    );
+  }
+  const status =
+    goal.status === 'completed'
+      ? {
+          label: goal.achieved ? 'Đã đạt' : 'Chưa đạt',
+          className: goal.achieved ? 'text-success' : 'text-warning',
+        }
+      : GOAL_STATUS[goal.status];
+
+  return (
+    <p className="mt-2">
+      <Link to="/goal" className="link rounded">
+        Mục tiêu <span className="num">{goal.target_gpa.toFixed(2)}</span>
+      </Link>
+      {status && <span className={`ml-2 ${status.className}`}>· {status.label}</span>}
+    </p>
+  );
+}
+
 function Dashboard() {
   const navigate = useNavigate();
   const [summary, setSummary] = useState(null);
+  const [goal, setGoal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -105,6 +142,7 @@ function Dashboard() {
 
   useEffect(() => {
     fetchSummary();
+    fetchGoal();
   }, []);
 
   // Get unique years from semesters for filter
@@ -137,9 +175,19 @@ function Dashboard() {
     }
   };
 
+  const fetchGoal = async () => {
+    try {
+      const response = await goalAPI.get();
+      setGoal(response.data);
+    } catch (error) {
+      notify.error('Không thể tải mục tiêu GPA');
+    }
+  };
+
   const handleRetry = () => {
     setLoading(true);
     fetchSummary();
+    fetchGoal();
   };
 
   const handleAddSemester = async (e) => {
@@ -191,6 +239,7 @@ function Dashboard() {
       await semesterAPI.delete(id);
       notify.success('Xóa học kỳ thành công!');
       fetchSummary();
+      fetchGoal();
     } catch (error) {
       notify.error('Không thể xóa học kỳ');
     }
@@ -240,6 +289,7 @@ function Dashboard() {
             </span>
             {totalCredits > 0 && <ClassificationBadge gpa={cumulativeGpa} />}
           </p>
+          <GoalLine goal={goal} />
         </div>
         <dl className="flex gap-8">
           <div>
@@ -400,7 +450,10 @@ function Dashboard() {
         open={showImportModal}
         onClose={() => setShowImportModal(false)}
         semesters={semesters}
-        onImported={fetchSummary}
+        onImported={() => {
+          fetchSummary();
+          fetchGoal();
+        }}
       />
 
       <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Thêm học kỳ">

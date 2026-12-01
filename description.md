@@ -1,28 +1,30 @@
-# Phân loại học phần: Hóa học, Luật Hành chính, Luật Tư pháp
+# Phân loại học phần: Hóa học, Luật Hành chính, Luật Tư pháp, Toán ứng dụng
 
-Đây là bảng phân loại toàn bộ học phần của 3 chương trình đào tạo (đều 141 tín chỉ), chia thành 3 phần: học phần chung cả 3 ngành, học phần chung của 2 ngành Luật, và học phần riêng của từng ngành. Mỗi phần tách riêng môn bắt buộc và các nhóm tự chọn có định mức.
+Đây là bảng phân loại toàn bộ học phần của 4 chương trình đào tạo (đều 141 tín chỉ), chia thành 4 phần: học phần chung cả 4 ngành, học phần chung của Hóa học và Toán ứng dụng, học phần chung của 2 ngành Luật, và học phần riêng của từng ngành. Mỗi phần tách riêng môn bắt buộc và các nhóm tự chọn có định mức.
 
 **Nguồn đối chiếu**
 - Hóa học (7440112): `MT_07_7440112_HoaHoc.pdf`, theo QĐ 3922/QĐ-ĐHCT ngày 15/8/2025. Đã đối chiếu đầy đủ.
 - Luật Hành chính và Luật Tư pháp (7380101): `16_...LuatHanhChinh.pdf` và `17_...LuatTuPhap.pdf`, theo QĐ 2606/QĐ-ĐHCT ngày 28/6/2024. Hai file chỉ có 5 trang nên bảng khung bị cắt: bản Hành chính dừng ở mục 61 (KL376), bản Tư pháp dừng ở mục 49 (KL117). Những môn ghi **(chưa đối chiếu)** chưa kiểm được trên PDF.
-- Dấu (*) là học phần điều kiện.
+- Toán ứng dụng (7460112): `37_7460112_ToanUngDung.pdf`, theo QĐ 3268/QĐ-ĐHCT ngày 23/6/2026. Bảng khung đủ 89 mục, đã đối chiếu đầy đủ.
+- Dấu (*) là học phần điều kiện, không tính điểm trung bình chung tích lũy.
 
 ## 0. Tổng tín chỉ theo khối
 
-| Khối kiến thức | Hóa học | Luật Hành chính | Luật Tư pháp |
-|---|---|---|---|
-| Giáo dục đại cương | 51 (36 BB + 15 TC) | 43 (24 BB + 19 TC) | 43 (24 BB + 19 TC) |
-| Cơ sở ngành | 44 (42 BB + 2 TC) | 38 (36 BB + 2 TC) | 39 (37 BB + 2 TC) |
-| Chuyên ngành | 46 (30 BB + 16 TC) | 60 (40 BB + 20 TC) | 59 (39 BB + 20 TC) |
-| **Tổng** | **141 (108 BB + 33 TC)** | **141 (100 BB + 41 TC)** | **141 (100 BB + 41 TC)** |
+| Khối kiến thức | Hóa học | Luật Hành chính | Luật Tư pháp | Toán ứng dụng |
+|---|---|---|---|---|
+| Giáo dục đại cương | 51 (36 BB + 15 TC) | 43 (24 BB + 19 TC) | 43 (24 BB + 19 TC) | 44 (29 BB + 15 TC) |
+| Cơ sở ngành | 44 (42 BB + 2 TC) | 38 (36 BB + 2 TC) | 39 (37 BB + 2 TC) | 40 (38 BB + 2 TC) |
+| Chuyên ngành | 46 (30 BB + 16 TC) | 60 (40 BB + 20 TC) | 59 (39 BB + 20 TC) | 57 (36 BB + 21 TC) |
+| **Tổng** | **141 (108 BB + 33 TC)** | **141 (100 BB + 41 TC)** | **141 (100 BB + 41 TC)** | **141 (103 BB + 38 TC)** |
 
 **Cộng kiểm tra**
-- Hóa học: bắt buộc 19 (chung) + 89 (riêng) = 108. Tự chọn 3 (GDTC) + 10 (ngoại ngữ) + 2 (đại cương) + 2 (ngoại ngữ chuyên môn) + 6 (chuyên ngành đợt 1) + 10 (đợt 2) = 33.
-- Mỗi ngành Luật: bắt buộc 19 (chung) + 44 (chung Luật) + 37 (riêng) = 100. Tự chọn 3 (GDTC) + 10 (ngoại ngữ) + 6 (đại cương) + 2 (thuật ngữ) + 10 (chuyên ngành 1) + 10 (chuyên ngành 2) = 41.
+- Hóa học: bắt buộc 19 (chung 4 ngành) + 3 (chung Hóa–Toán) + 86 (riêng) = 108. Tự chọn 3 (GDTC) + 10 (ngoại ngữ) + 2 (đại cương) + 2 (ngoại ngữ chuyên môn) + 6 (chuyên ngành đợt 1) + 10 (đợt 2) = 33.
+- Mỗi ngành Luật: bắt buộc 19 (chung 4 ngành) + 44 (chung Luật) + 37 (riêng) = 100. Tự chọn 3 (GDTC) + 10 (ngoại ngữ) + 6 (đại cương) + 2 (thuật ngữ) + 10 (chuyên ngành 1) + 10 (chuyên ngành 2) = 41.
+- Toán ứng dụng: bắt buộc 19 (chung 4 ngành) + 3 (chung Hóa–Toán) + 81 (riêng) = 103. Tự chọn 3 (GDTC) + 10 (ngoại ngữ) + 2 (đại cương) + 2 (ngoại ngữ chuyên môn) + 11 (chuyên ngành nhóm 1) + 10 (nhóm 2 / tốt nghiệp) = 38.
 
 ---
 
-## 1. Học phần chung cả 3 ngành
+## 1. Học phần chung cả 4 ngành
 
 ### 1.1. Bắt buộc chung (19 TC)
 
@@ -46,14 +48,28 @@
 **Rổ đại cương bổ trợ, gồm các môn dùng chung (2 TC mỗi môn):** ML007 Logic học đại cương, XH028 Xã hội học đại cương, XH011 / XH011E Cơ sở văn hóa Việt Nam, KN001 / KN001E Kỹ năng mềm, KN002E Đổi mới sáng tạo và khởi nghiệp.
 
 Mỗi ngành chọn như sau:
-- Hóa học: chọn **2 TC (1 môn)** trong rổ 7 môn, gồm 5 môn trên cộng XH012 và XH014 (xem 3.1).
-- Luật Hành chính và Luật Tư pháp: chọn **6 TC (3 môn)** trong rổ 6 môn, gồm 5 môn trên cộng KL233E (xem 2.2).
+- Hóa học và Toán ứng dụng: chọn **2 TC (1 môn)** trong rổ 7 môn, gồm 5 môn trên cộng XH012 và XH014 (xem 2.2).
+- Luật Hành chính và Luật Tư pháp: chọn **6 TC (3 môn)** trong rổ 6 môn, gồm 5 môn trên cộng KL233E (xem 3.2).
 
 ---
 
-## 2. Học phần chung của 2 ngành Luật
+## 2. Học phần chung của Hóa học và Toán ứng dụng
 
-### 2.1. Bắt buộc chung (44 TC)
+### 2.1. Bắt buộc chung (3 TC)
+
+**Đại cương:** CT003 Năng lực số ứng dụng (*) (1), CT004 Thực hành Năng lực số ứng dụng (*) (2).
+
+### 2.2. Tự chọn chung
+
+**Rổ đại cương (chọn 2 TC trong 7 môn):** 5 môn chung ở mục 1.2, cộng XH012 Tiếng Việt thực hành (2) và XH014 Văn bản và lưu trữ học đại cương (2). Cả 2 ngành dùng cùng mã XH011 và KN001E.
+
+**Ngoại ngữ chuyên môn (khối cơ sở ngành, chọn 2 TC, tức 1 môn):** XH019 Pháp văn chuyên môn - KH&CN (2) có ở cả 2 ngành. Môn tiếng Anh còn lại khác nhau theo ngành (TN163 ở Hóa học, TN075E ở Toán ứng dụng, xem mục 4).
+
+---
+
+## 3. Học phần chung của 2 ngành Luật
+
+### 3.1. Bắt buộc chung (44 TC)
 
 **Đại cương (5 TC):** TN033 Tin học căn bản (*) (1), TN034 Thực hành Tin học căn bản (*) (2), KL051 Quyền con người (2).
 
@@ -71,7 +87,7 @@ Mỗi ngành chọn như sau:
 
 **Chuyên ngành (7 TC):** KL376 Tư pháp quốc tế (3), KL335 Pháp luật về sở hữu trí tuệ (2) **(chưa đối chiếu)**, KL404 Luật hợp đồng thông dụng (2) **(chưa đối chiếu)**.
 
-### 2.2. Tự chọn chung
+### 3.2. Tự chọn chung
 
 **Rổ đại cương:** KL233E Học thuyết pháp lý (2) có trong rổ của cả 2 ngành Luật, nên được tính là môn chung.
 
@@ -83,13 +99,13 @@ Mỗi ngành chọn như sau:
 
 ---
 
-## 3. Học phần riêng theo từng ngành
+## 4. Học phần riêng theo từng ngành
 
-### 3.1. Hóa học (7440112)
+### 4.1. Hóa học (7440112)
 
-#### A. Bắt buộc riêng (89 TC)
+#### A. Bắt buộc riêng (86 TC)
 
-**Đại cương (17 TC):** CT003 Năng lực số ứng dụng (*) (1), CT004 Thực hành Năng lực số ứng dụng (*) (2), KL001E Pháp luật đại cương (2), TN059 Toán cao cấp B (3), TN044 Xác suất thống kê B (2), TN048 Vật lý đại cương (3), TN049 TT. Vật lý đại cương (1), TN042 Sinh học đại cương (2), TN043 TT. Sinh học đại cương (1).
+**Đại cương (14 TC):** KL001E Pháp luật đại cương (2), TN059 Toán cao cấp B (3), TN044 Xác suất thống kê B (2), TN048 Vật lý đại cương (3), TN049 TT. Vật lý đại cương (1), TN042 Sinh học đại cương (2), TN043 TT. Sinh học đại cương (1). (CT003, CT004 ở mục 2.1.)
 
 **Cơ sở ngành (42 TC):** TN427E An toàn và quản lý phòng thí nghiệm (2), TN101 Hóa học đại cương 1 (2), TN102 Hóa học đại cương 2 (3), TN103 TT. Hóa học đại cương 2 (1), TN236 Hóa vô cơ 1 (3), TN173 TT. Hóa vô cơ 1 (1), TN247 Hóa vô cơ 2 (3), TN107 TT. Hóa vô cơ 2 (1), TN111 Hóa hữu cơ 1 (3), TN112 TT. Hóa hữu cơ 1 (1), TN249E Hóa hữu cơ 2 (3), TN178 TT. Hóa hữu cơ 2 (1), TN108 Hóa lý 1 (3), TN109 Hóa lý 2 (3), TN110 TT. Hóa lý (2), TN115 Hóa phân tích 1 (3), TN180 TT. Hóa phân tích 1 (1), TN117 Hóa phân tích 2 (3), TN182 TT. Hóa phân tích 2 (1), TN301 Hóa lượng tử đại cương (2).
 
@@ -97,7 +113,7 @@ Mỗi ngành chọn như sau:
 
 #### B. Nhóm tự chọn riêng
 
-**Đại cương (chọn 2 TC trong 7 môn):** 5 môn chung ở mục 1.2, cộng XH012 Tiếng Việt thực hành (2) và XH014 Văn bản và lưu trữ học đại cương (2).
+**Đại cương (chọn 2 TC trong 7 môn):** rổ chung với Toán ứng dụng, xem 2.2.
 
 **Ngoại ngữ chuyên môn (khối cơ sở ngành, chọn 2 TC, tức 1 môn):** TN163 Anh văn chuyên môn - Hóa học (2), XH019 Pháp văn chuyên môn - KH&CN (2).
 
@@ -107,7 +123,7 @@ Mỗi ngành chọn như sau:
 
 TN243E được xếp vào nhóm này theo kế hoạch dạy học (học kỳ 12). Trong bảng khung, môn này đứng ở mục 76, ngay trước các môn của đợt 1.
 
-### 3.2. Luật - chuyên ngành Luật Hành chính
+### 4.2. Luật - chuyên ngành Luật Hành chính
 
 #### A. Bắt buộc riêng (37 TC)
 
@@ -121,9 +137,9 @@ TN243E được xếp vào nhóm này theo kế hoạch dạy học (học kỳ 
 
 **Chuyên ngành 1 (chọn 10 TC trong 8 môn):** KL380E Luật an sinh xã hội (2), KL211E Luật hiến pháp nước ngoài (2), KL212E Luật hành chính các nước (2), KL229E Luật hiến pháp chuyên sâu (2), KL333 Luật thương mại quốc tế (2), KL406 Thực hành nghề Luật (2), KL344 Bảo đảm nghĩa vụ (2), KL420E Pháp luật về giá đất (2).
 
-**Chuyên ngành 2 / Tốt nghiệp (chọn 10 TC trong 10 môn):** gồm 4 môn tốt nghiệp chung ở mục 2.2 và 6 môn riêng: KL418E Quản lý nhà nước về đô thị và nông thôn (2), KL419 Kỹ thuật soạn thảo văn bản hành chính (2), KL382E Tổ chức công sở và nhân sự hành chính (2), KL421E Các hoạt động hành chính tư pháp (2), KL422E Xử phạt vi phạm hành chính trong một số lĩnh vực (2), KL423E Pháp luật về thanh tra đất đai (2).
+**Chuyên ngành 2 / Tốt nghiệp (chọn 10 TC trong 10 môn):** gồm 4 môn tốt nghiệp chung ở mục 3.2 và 6 môn riêng: KL418E Quản lý nhà nước về đô thị và nông thôn (2), KL419 Kỹ thuật soạn thảo văn bản hành chính (2), KL382E Tổ chức công sở và nhân sự hành chính (2), KL421E Các hoạt động hành chính tư pháp (2), KL422E Xử phạt vi phạm hành chính trong một số lĩnh vực (2), KL423E Pháp luật về thanh tra đất đai (2).
 
-### 3.3. Luật - chuyên ngành Luật Tư pháp
+### 4.3. Luật - chuyên ngành Luật Tư pháp
 
 #### A. Bắt buộc riêng (37 TC)
 
@@ -135,13 +151,39 @@ TN243E được xếp vào nhóm này theo kế hoạch dạy học (học kỳ 
 
 **Chuyên ngành 1 (chọn 10 TC trong 10 môn):** KL333 Luật thương mại quốc tế (2), KL108E Luật dân sự La Mã (2), KL403 Giám định pháp y (2), KL406 Thực hành nghề luật (2), KL353 Pháp luật về khiếu nại và khiếu kiện hành chính (2), KL400 Khoa học điều tra hình sự (2), KL410E Luật về bất động sản (2), KL114 Soạn thảo văn bản pháp luật (2), KL429E Luật trách nhiệm dân sự (2), KL428E Pháp luật về kinh doanh bảo hiểm (2).
 
-**Chuyên ngành 2 / Tốt nghiệp (chọn 10 TC trong 10 môn):** gồm 4 môn tốt nghiệp chung ở mục 2.2 và 6 môn riêng: KL412 Chuyên đề luật hình sự và tố tụng hình sự (2), KL413E Chuyên đề luật dân sự và tố tụng dân sự (2), KL414E Chuyên đề luật thương mại và tố tụng thương mại (2), KL415E Chuyên đề luật hành chính và tố tụng hành chính (2), KL416E Chuyên đề luật sở hữu trí tuệ và chuyển giao công nghệ (2), KL417E Pháp luật về bảo vệ quyền lợi người tiêu dùng (2).
+**Chuyên ngành 2 / Tốt nghiệp (chọn 10 TC trong 10 môn):** gồm 4 môn tốt nghiệp chung ở mục 3.2 và 6 môn riêng: KL412 Chuyên đề luật hình sự và tố tụng hình sự (2), KL413E Chuyên đề luật dân sự và tố tụng dân sự (2), KL414E Chuyên đề luật thương mại và tố tụng thương mại (2), KL415E Chuyên đề luật hành chính và tố tụng hành chính (2), KL416E Chuyên đề luật sở hữu trí tuệ và chuyển giao công nghệ (2), KL417E Pháp luật về bảo vệ quyền lợi người tiêu dùng (2).
+
+### 4.4. Toán ứng dụng (7460112)
+
+#### A. Bắt buộc riêng (81 TC)
+
+**Đại cương (7 TC):** KL010E Pháp luật đại cương và quyền con người (2), TN100 Phương pháp nghiên cứu khoa học - TTK (2), TN079 Lập trình Python căn bản (3). (CT003, CT004 ở mục 2.1.)
+
+**Cơ sở ngành (38 TC):** TN066E Logic toán học (2), TN093 Đại số tuyến tính - TK (3), TN081 Phép tính vi tích phân hàm một biến (4), TN440E Xác suất và thống kê - TTK (4), TN082 Phép tính vi tích phân hàm nhiều biến (3), TN160 Đại số đại cương (3), SP304E Quy hoạch tuyến tính (2), TN050 Phương trình vi phân - TUD (2), TN464 Giải tích thực (3), TN189 Giải tích phức (3), TN344 Phương pháp tính - TTK (3), TN191 Giải tích hàm (3), TN164 Lý thuyết độ đo và tích phân (3).
+
+**Chuyên ngành (36 TC):** TN544 Lý thuyết đồ thị và ứng dụng (3), TN372 Mô hình toán học (3), TN556 Ứng dụng Matlab trong tính toán số và dữ liệu (3), TN545 Giải tích tensor và ứng dụng (3), TN346E Xử lý số liệu thống kê (3), TN546 Mô phỏng (3), TN547 Ứng dụng toán cho học máy (3), TN441 Thống kê nhiều chiều (3), TN557 Thực tập và thực tế - TUD (1), TN539 Phương trình đạo hàm riêng - TUD (3), TN442 Quá trình ngẫu nhiên (3), TN548 Chuỗi thời gian (3), TN549 Phương pháp số cho đại số tuyến tính (2).
+
+#### B. Nhóm tự chọn riêng
+
+**Đại cương (chọn 2 TC trong 7 môn):** rổ chung với Hóa học, xem 2.2.
+
+**Ngoại ngữ chuyên môn (khối cơ sở ngành, chọn 2 TC, tức 1 môn):** TN075E Anh văn chuyên môn Toán ứng dụng (2), XH019 Pháp văn chuyên môn - KH&CN (2).
+
+**Chuyên ngành nhóm 1 (chọn 11 TC trong 17 môn):** TN370 Xác suất nâng cao (3), TN558 Lý thuyết trò chơi ngẫu nhiên (3), TN559 Tính toán ngẫu nhiên (2), TN467E Phân loại và phân tích chùm (3), TN443 Thống kê kinh tế - xã hội (3), TN560 Mô hình tuyến tính (3), TN355 Thống kê Bayes (3), TN185 Cấu trúc dữ liệu - TTK (3), TN495 Khai thác dữ liệu (3), TN561 Học sâu (2), TN562 Đại số tuyến tính ứng dụng (3), TN426 Ứng dụng tin học cho toán (3), TN563 Lý thuyết hàm đa trị (3), TN564 Giải tích hàm khoảng (3), TN354E Thuật toán tối ưu (2), TN462E Chuyên đề Toán ứng dụng (2), TN565 Chuyên đề Toán ứng dụng phổ thông (3).
+
+**Chuyên ngành nhóm 2 / Tốt nghiệp (chọn 10 TC trong 10 môn):** TN360 Luận văn tốt nghiệp - TTK (10), TN253 Tiểu luận tốt nghiệp - TTK (4), TN566 Thực tập cơ sở Toán ứng dụng (6), TN080 Toán tài chính (3), TN469E Phương pháp số hiện đại (3), TN278E Hệ động lực (3), TN540E Lý thuyết mật mã (3), TN352 Lý thuyết quy hoạch phi tuyến (2), TN487E Chuyên đề thống kê ứng dụng (2), SG156 Ứng dụng công nghệ thông tin trong dạy học Toán (2).
+
+Ranh giới 2 nhóm chuyên ngành (mục 63–79 và 80–89) suy từ vị trí ô gộp "11" và "10" ở cột *Tự chọn* trong PDF; 11 + 10 = 21 khớp tổng tự chọn của khối chuyên ngành.
 
 ---
 
-## 4. Lưu ý khi nhập dữ liệu
+## 5. Lưu ý khi nhập dữ liệu
 
 - **Cùng mã nhưng khác vai trò giữa 2 ngành Luật:** KL114 và KL353 là bắt buộc ở Luật Hành chính, tự chọn ở Luật Tư pháp.
 - **Khác mã:** KL344 (tự chọn ở Luật Hành chính) và KL344E (bắt buộc ở Luật Tư pháp) là 2 học phần riêng biệt.
-- **Biến thể mã của cùng một môn:** XH011 và XH011E, KN001 và KN001E. Hóa học và Luật Tư pháp dùng XH011; Luật Hành chính dùng XH011E. Hóa học và Luật Hành chính dùng KN001E; Luật Tư pháp dùng KN001.
-- **Vai trò tương đương nhưng khác mã:** Hóa học học CT003/CT004 (Năng lực số ứng dụng); Luật học TN033/TN034 (Tin học căn bản).
+- **Biến thể mã của cùng một môn:** XH011 và XH011E, KN001 và KN001E. Hóa học, Toán ứng dụng và Luật Tư pháp dùng XH011; Luật Hành chính dùng XH011E. Hóa học, Toán ứng dụng và Luật Hành chính dùng KN001E; Luật Tư pháp dùng KN001.
+- **Vai trò tương đương nhưng khác mã:**
+  - Tin học: Hóa học và Toán ứng dụng học CT003/CT004 (Năng lực số ứng dụng); Luật học TN033/TN034 (Tin học căn bản).
+  - Pháp luật: Hóa học học KL001E Pháp luật đại cương; Toán ứng dụng học KL010E Pháp luật đại cương và quyền con người; Luật học KL051 Quyền con người. Ba mã khác nhau.
+  - Phương pháp nghiên cứu khoa học: TN496E (Hóa học, chuyên ngành), TN100 (Toán ứng dụng, đại cương), KL115 (Luật, cơ sở ngành).
+  - Luận văn / tiểu luận tốt nghiệp: TN338/TN246 (Hóa học), TN360/TN253 (Toán ứng dụng), KL370/KL411 (Luật).
