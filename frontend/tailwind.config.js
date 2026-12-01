@@ -8,10 +8,15 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    // Góc vuông là mặc định; điều khiển chỉ bo 2px.
+    borderRadius: {
+      none: '0',
+      DEFAULT: '2px',
+      full: '9999px',
+    },
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        sans: ['Archivo', 'system-ui', 'sans-serif'],
       },
       colors: {
         canvas: token('canvas'),
@@ -26,12 +31,17 @@ export default {
           DEFAULT: token('fg'),
           muted: token('fg-muted'),
         },
-        accent: {
-          DEFAULT: token('accent'),
-          hover: token('accent-hover'),
-          fg: token('accent-fg'),
-          text: token('accent-text'),
+        board: {
+          DEFAULT: token('board'),
+          hover: token('board-hover'),
+          fg: token('board-fg'),
+          muted: token('board-muted'),
         },
+        highlight: {
+          DEFAULT: token('highlight'),
+          fg: token('highlight-fg'),
+        },
+        link: token('link'),
         danger: token('danger'),
         success: token('success'),
         warning: token('warning'),

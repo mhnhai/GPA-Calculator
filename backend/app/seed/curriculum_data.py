@@ -2,7 +2,7 @@
 
 Mỗi ngành kế thừa môn của các nhóm chung phía trên (theo parent):
   COMMON ← LAW_COMMON ← LAW, LAW_ADMIN
-  COMMON ← CHEM
+  COMMON ← CHEM, MATH
 """
 
 # (code, name, sort_order)
@@ -119,6 +119,31 @@ CURRICULA = {
             ],
         },
     },
+    "MATH": {
+        "required": [
+            # Đại cương
+            "CT003", "CT004", "KL010E", "TN100", "TN079",
+            # Cơ sở ngành
+            "TN066E", "TN093", "TN081", "TN440E", "TN082", "TN160", "SP304E",
+            "TN050", "TN464", "TN189", "TN344", "TN191", "TN164",
+            # Chuyên ngành
+            "TN544", "TN372", "TN556", "TN545", "TN346E", "TN546", "TN547",
+            "TN441", "TN557", "TN539", "TN442", "TN548", "TN549",
+        ],
+        "groups": {
+            "DAI_CUONG": ["XH011", "KN001E", "XH012", "XH014"],
+            "NGOAI_NGU_CHUYEN_MON": ["TN075E", "XH019"],
+            "CHUYEN_NGANH_1": [
+                "TN370", "TN558", "TN559", "TN467E", "TN443", "TN560", "TN355",
+                "TN185", "TN495", "TN561", "TN562", "TN426", "TN563", "TN564",
+                "TN354E", "TN462E", "TN565",
+            ],
+            "CHUYEN_NGANH_2": [
+                "TN360", "TN253", "TN566", "TN080", "TN469E", "TN278E",
+                "TN540E", "TN352", "TN487E", "SG156",
+            ],
+        },
+    },
 }
 
 _LAW_REQUIREMENTS = {
@@ -140,6 +165,14 @@ GROUP_REQUIREMENTS = {
         "DAI_CUONG": 2,
         "NGOAI_NGU_CHUYEN_MON": 2,
         "CHUYEN_NGANH_1": 6,
+        "CHUYEN_NGANH_2": 10,
+    },
+    "MATH": {
+        "GDTC": 3,
+        "NGOAI_NGU": 10,
+        "DAI_CUONG": 2,
+        "NGOAI_NGU_CHUYEN_MON": 2,
+        "CHUYEN_NGANH_1": 11,
         "CHUYEN_NGANH_2": 10,
     },
 }

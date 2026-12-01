@@ -15,6 +15,7 @@ from app.models import (  # noqa: F401
     Major,
     MajorGroupRequirement,
     PasswordResetOTP,
+    PlannedCourse,
     Semester,
     User,
 )
@@ -24,6 +25,7 @@ from app.routers import (
     cohorts,
     courses,
     curriculum,
+    goals,
     gpa,
     majors,
     semesters,
@@ -93,6 +95,7 @@ app.include_router(cohorts.router)
 app.include_router(majors.router)
 app.include_router(curriculum.router)
 app.include_router(transcripts.router)
+app.include_router(goals.router)
 
 
 @app.get("/")

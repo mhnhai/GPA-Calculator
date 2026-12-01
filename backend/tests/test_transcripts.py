@@ -7,12 +7,21 @@ from PIL import Image
 
 from app.core.security import create_access_token, get_password_hash
 from app.models.course import Course
+from app.models.major import Major
 from app.models.semester import Semester
 from app.models.user import User
-from app.utils.transcript import parse_pages
+from app.utils.transcript import TranscriptError, check_major, parse_pages
 
 PREVIEW_URL = "/api/transcripts/preview"
 IMPORT_URL = "/api/transcripts/import"
+
+
+@pytest.fixture()
+def test_user(db, test_user):
+    """Người dùng test thuộc đúng ngành của bảng điểm mô phỏng."""
+    test_user.major = Major(name="Luật tư pháp", code="LAW")
+    db.commit()
+    return test_user
 
 
 def _headers(user):
@@ -237,3 +246,41 @@ def test_preview_rejects_pdf_without_text(client, test_user):
     response = _upload(client, test_user, buffer.getvalue())
     assert response.status_code == 400
     assert "Lưu dưới dạng PDF" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "major_name, message",
+    [
+        ("Luật hành chính", "không khớp ngành Luật hành chính"),
+        ("Hóa học", "Bảng điểm thuộc ngành Luật tư pháp"),
+        (None, "chưa được gán ngành"),
+    ],
+)
+def test_preview_rejects_other_major(
+    client, db, test_user, fake_pdf, major_name, message
+):
+    test_user.major = Major(name=major_name) if major_name else None
+    db.commit()
+
+    response = _upload(client, test_user)
+
+    assert response.status_code == 400
+    assert message in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "major, specialization, user_major",
+    [
+        ("Hóa học (XX0000A1)", None, "Hóa học"),
+        ("Hoá  Học (XX0000A1)", None, "Hóa học"),
+        ("Toán ứng dụng (XX0000A1)", "Chuyên ngành khác", "Toán ứng dụng"),
+        ("Luật (XX0000A1)", "Luật hành chính", "Luật hành chính"),
+    ],
+)
+def test_check_major_accepts(major, specialization, user_major):
+    check_major({"major": major, "specialization": specialization}, user_major)
+
+
+def test_check_major_rejects_file_without_major():
+    with pytest.raises(TranscriptError, match="Không đọc được tên ngành"):
+        check_major({"major": None, "specialization": None}, "Hóa học")

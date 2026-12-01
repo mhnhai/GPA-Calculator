@@ -10,7 +10,7 @@ from app.schemas.transcript import (
     TranscriptImportResult,
     TranscriptPreview,
 )
-from app.utils.transcript import TranscriptError, parse_transcript
+from app.utils.transcript import TranscriptError, check_major, parse_transcript
 
 router = APIRouter(prefix="/api/transcripts", tags=["Transcripts"])
 
@@ -32,6 +32,8 @@ def preview_transcript(
         )
     try:
         parsed = parse_transcript(content)
+        major = current_user.major
+        check_major(parsed["student"], major.name if major else None)
     except TranscriptError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     return transcript_crud.preview_transcript(db, current_user.id, parsed)

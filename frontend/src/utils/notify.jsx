@@ -7,7 +7,7 @@ const TYPES = {
   success: { Icon: CheckCircle2, iconClass: 'text-success', border: 'toast-success', duration: 3000 },
   error: { Icon: XCircle, iconClass: 'text-danger', border: 'toast-error', duration: 5000 },
   warning: { Icon: AlertTriangle, iconClass: 'text-warning', border: 'toast-warning', duration: 5000 },
-  info: { Icon: Info, iconClass: 'text-accent-text', border: 'toast-info', duration: 4000 },
+  info: { Icon: Info, iconClass: 'text-link', border: 'toast-info', duration: 4000 },
   loading: { Icon: Loader2, iconClass: 'animate-spin text-fg-muted', border: '', duration: Infinity },
 };
 

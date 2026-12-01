@@ -1,19 +1,23 @@
 ---
 name: GPA Calculator
-description: Sổ điểm tối giản, sắc nét cho sinh viên, sáng và tối.
+description: Bảng đen học đường, tương phản cao, nhập điểm bằng bàn phím, sáng và tối.
 colors:
-  canvas: "#f8f8fa"
+  canvas: "#ffffff"
   surface: "#ffffff"
-  subtle: "#f1f1f4"
-  line: "#e4e4e9"
-  line-strong: "#d0d0d8"
-  control: "#8a8a96"
-  fg: "#18181d"
-  fg-muted: "#5a5a66"
-  accent: "#4f46e5"
-  accent-hover: "#4338ca"
-  accent-fg: "#ffffff"
-  accent-text: "#4338ca"
+  subtle: "#edf0f6"
+  line: "#c6ccda"
+  line-strong: "#7c869c"
+  control: "#6a748c"
+  fg: "#0a0d14"
+  fg-muted: "#485064"
+  board: "#12264a"
+  board-hover: "#0a1934"
+  board-fg: "#ffffff"
+  board-muted: "#b6c6e4"
+  highlight: "#ffe14d"
+  highlight-fg: "#0a0d14"
+  link: "#183e82"
+  selection: "#2563eb"
   danger: "#b91c1c"
   success: "#046c4e"
   warning: "#854d0e"
@@ -27,148 +31,137 @@ colors:
   grade-f: "#9f1239"
 typography:
   hero-number:
-    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
-    fontSize: "3.75rem"
-    fontWeight: 600
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "8rem"
+    fontWeight: 800
+    fontStretch: "68%"
     lineHeight: 1
   title:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 800
+    fontStretch: "75%"
   body:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
   label:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "0.75rem"
-    fontWeight: 500
+    fontWeight: 600
 rounded:
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "12px"
+  none: "0"
+  sm: "2px"
 spacing:
   sm: "8px"
   md: "12px"
   lg: "16px"
-  xl: "24px"
+  xl: "32px"
 components:
-  panel:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.lg}"
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-fg}"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.board-fg}"
+    rounded: "{rounded.sm}"
     height: "36px"
     padding: "0 14px"
   button-primary-hover:
-    backgroundColor: "{colors.accent-hover}"
+    backgroundColor: "{colors.board-hover}"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     height: "36px"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     height: "36px"
+  input-focus:
+    backgroundColor: "{colors.highlight}"
+    textColor: "{colors.highlight-fg}"
 ---
 
 # Design System: GPA Calculator
 
 ## Overview
 
-**Creative North Star: "Sổ điểm đọc trong một lần liếc"**
+**Creative North Star: "Bảng đen học đường"**
 
-Giao diện tối giản theo tinh thần Linear và Notion: nền trung tính, viền 1px, một màu nhấn chàm. Mỗi màn hình mở đầu bằng con số cần xem, sau đó là bảng hàng dày. Không dùng gradient, kính mờ hay bóng phát sáng.
+Mỗi màn hình mở đầu bằng một dải navy chiếm hết bề ngang, chứa con số cần xem. Bên dưới là bảng điểm nền trắng chữ đen, chia bằng đường kẻ. Vàng dạ quang đánh dấu chỗ người dùng đang đứng.
 
 **Key Characteristics:**
-- Số lớn bằng chữ đơn cách, phần còn lại yên tĩnh.
-- Bảng thật thay cho lưới thẻ.
+- Một con số GPA rất lớn, chữ hẹp đậm, lăn khi đổi.
+- Bảng liền mạch thay cho thẻ bo tròn.
+- Chọn điểm và chuyển môn không rời bàn phím.
 - Điện thoại là màn hình chính.
 
 ## Colors
 
 Giá trị trong phần đầu file là theme sáng. Theme tối đổi cùng tên token trong `frontend/src/index.css`, đây là nguồn chuẩn.
 
-### Primary
-- **Chàm** (`accent`, `accent-text`): hành động chính, mục đang chọn, liên kết, viền focus.
-
-### Neutral
-- `canvas` nền trang, `surface` khối và thanh điều hướng, `subtle` hover và dòng tổng.
-- `line` chia hàng, `line-strong` viền nổi, `control` viền ô nhập.
-- `fg` chữ chính, `fg-muted` chữ phụ.
-
-### Điểm và trạng thái
+- `board` dải navy, thanh trên, tab đáy, đầu hộp thoại, nút chính; `board-muted` chữ phụ trên dải.
+- `highlight` ô đang nhập, mục đang chọn, mục đang trỏ trong danh sách.
+- `fg` chữ chính và đường kẻ đậm, `line` chia hàng, `subtle` hover và dòng nhập.
+- `link` liên kết và viền focus ngoài dải navy.
+- `selection` nền chữ bôi đen (chữ trắng), khác vàng để thấy được trong ô đang nhập.
 - Tám màu `grade-*` cho điểm chữ, nền là chính màu đó ở 10%, viền 30%.
-- `danger` cho xóa và lỗi, `success` cho thành công, `warning` cho cảnh báo.
 
 ### Named Rules
-**Quy tắc màu có nghĩa.** Ngoài màu nhấn, màu chỉ xuất hiện khi nói về điểm hoặc trạng thái, và luôn đi kèm chữ.
+**Quy tắc vàng.** Vàng chỉ có nghĩa "bạn đang ở đây". Ngoại lệ duy nhất: số tín chỉ vượt tối đa trên dải navy. Không dùng để trang trí.
+
+**Quy tắc màu có nghĩa.** Ngoài navy và vàng, màu chỉ nói về điểm hoặc trạng thái, và luôn đi kèm chữ.
 
 ## Typography
 
-**Body Font:** IBM Plex Sans (system-ui)
-**Mono Font:** IBM Plex Mono (ui-monospace)
+Một họ **Archivo**, dùng trục độ rộng.
 
-### Hierarchy
-- **Số chính** (600, 3.75rem): GPA tích lũy; GPA học kỳ dùng 2.25rem.
-- **Tiêu đề trang** (600, 1.25rem); trang đăng nhập dùng 1.5rem.
-- **Nội dung** (400–500, 0.875rem). Ô nhập 1rem trên điện thoại để iOS không phóng to.
-- **Đầu cột và ghi chú** (500, 0.75rem).
+- **Số chính** (`figure`, 800, rộng 68%): GPA tích lũy 6–8rem; GPA học kỳ và dự kiến 6rem; số phụ 1.875–2.25rem.
+- **Tiêu đề trang** (`page-title`, 800, rộng 75%).
+- **Tiêu đề khối** (700, 1rem).
+- **Nội dung** (400, 0.875rem). Ô nhập 1rem trên điện thoại để iOS không phóng to.
+- **Đầu cột và ghi chú** (600, 0.75rem).
 
 ### Named Rules
-**Quy tắc chữ số.** Điểm, GPA, tín chỉ và mã học phần dùng chữ đơn cách, số thẳng cột.
+**Quy tắc chữ số.** Điểm, GPA, tín chỉ và mã học phần dùng `tabular-nums`, cột số canh phải.
 
 ## Layout
 
-Một cột, rộng tối đa 64rem, lề 16px. Thanh trên cao 48px. Dưới 768px, điều hướng chuyển thành 3 tab đáy cao 56px, có chừa safe-area. Dưới 640px, bảng ẩn cột phụ và đưa thông tin xuống dưới tên; nút cao 40px. Khoảng cách giữa các khối 20–32px.
+Dải navy và nền chạy hết bề ngang, nội dung rộng tối đa 64rem, lề 16px. Thanh trên cao 56px. Dưới 768px, điều hướng chuyển thành 4 tab đáy cao 56px, có chừa safe-area. Dưới 640px, bảng ẩn cột phụ và đưa thông tin xuống dưới tên; nút cao 40px.
+
+- **Bảng điểm:** mọi học kỳ trong một bảng, mỗi kỳ một dòng tiêu đề có GPA, mở ra là các môn. Học kỳ mới nhất mở sẵn.
+- **Chi tiết học kỳ:** bảng sửa trực tiếp, dưới cùng là dòng thêm môn.
+- **Mục tiêu:** tiêu đề danh sách môn còn lại bám dưới thanh trên, kèm GPA dự kiến.
+- **Đăng nhập:** trên desktop, cột navy trái đứng yên, form bên phải.
 
 ## Elevation & Depth
 
-Phẳng. Phân lớp bằng sắc độ và viền 1px. Chỉ hộp thoại có bóng đổ, trên lớp phủ đen 50%.
+Phẳng. Phân lớp bằng đường kẻ và nền. Chỉ hộp thoại và danh sách nổi có bóng.
 
 ## Shapes
 
-Nhãn 4px, nút và ô nhập 6px, khối 8px, hộp thoại 12px.
+Góc vuông. Nút, ô nhập và nhãn điểm bo 2px. Không bao khung từng khối: `sheet` chỉ có đường kẻ 2px ở trên.
 
 ## Components
 
-### Buttons
-Chính (nền chàm), phụ (viền), mờ (chỉ chữ), và nút biểu tượng 32–36px. Đổi màu trong 150ms, không nhấc lên. Nút biểu tượng luôn có `aria-label`.
-
-### Panel và bảng
-Khối viền 1px, đầu khối chứa tiêu đề và hành động. Hàng chia bằng `line`, hover nền `subtle`. Dải số liệu là một khối chia ô.
-
-### Inputs
-Viền `control`, focus đổi viền sang chàm kèm quầng 30%. Ô bị khóa nền `subtle`.
-
-### Combobox
-Ô nhập kèm mũi tên; danh sách mở ngay dưới ô, trong luồng, cao tối đa 14rem. Gõ để lọc không phân biệt dấu, chỉ chọn được giá trị trong danh sách. Mục đang trỏ nền `subtle`, mục bị khóa chữ phụ kèm lý do.
-
-### Hộp thoại
-Giữa màn hình trên máy tính, trượt từ đáy trên điện thoại (200ms). Đóng bằng Esc, bấm nền hoặc nút đóng; focus trở về nút đã mở.
-
-### Thông báo
-Nổi giữa cạnh trên, nền `surface`, viền và biểu tượng theo trạng thái: thành công, lỗi, cảnh báo, thông tin (màu chàm), đang xử lý. Có nút đóng; lỗi và cảnh báo hiện 5 giây.
-
-### Navigation
-Mục đang chọn: nền `subtle` ở thanh trên, chữ chàm ở tab đáy.
-
-### GPA đếm số
-Khi dữ liệu đổi, số chạy đến giá trị mới trong 400ms; đứng yên nếu máy bật giảm chuyển động.
+- **Nút:** chính (nền navy), phụ (viền đen), mờ (chỉ chữ), nút biểu tượng 32–36px, `btn-icon-board` trên dải navy. Luôn có `aria-label` khi chỉ có biểu tượng.
+- **Ô nhập:** đang focus thì nền vàng, viền đen.
+- **Ô điểm (`GradeInput`):** `Dropdown` có màu theo điểm. Chọn trong danh sách là lưu ngay (bấm, Space hoặc mũi tên để mở). Khi đóng: gõ chữ (và dấu +) đổi lựa chọn, Enter / Shift+Enter lưu rồi xuống hoặc lên, Tab lưu, Esc trả lại. Không khóa khi đang lưu.
+- **Dòng thêm môn:** gõ mã hoặc tên, Enter chọn, chọn điểm, Enter thêm rồi quay lại ô mã. Điểm để trống lúc đầu.
+- **Số lăn (`RollingNumber`):** từng chữ số cuộn lên khi tăng, xuống khi giảm; mức chênh hiện 3,5 giây. Máy bật giảm chuyển động thì đổi ngay.
+- **Danh sách chọn:** toàn ứng dụng không dùng `<select>` mặc định. `Combobox` (gõ để lọc) và `Dropdown` (chỉ chọn) dùng chung kiểu trong `utils/floatingList.js`: viền đen 2px, mục đang trỏ nền vàng, tên đậm và mô tả nhỏ.
+- **Hộp thoại:** viền đen 2px, đầu navy; giữa màn hình trên máy tính, trượt từ đáy trên điện thoại. Đóng bằng Esc, bấm nền hoặc nút đóng.
+- **Xác nhận xóa:** hộp thoại dùng chung (`confirmAction`), nút Hủy nhận focus trước, nút xóa nền `danger` ghi đúng hành động.
+- **Thông báo:** giữa cạnh trên, nền `surface`, viền 2px theo trạng thái, có nút đóng.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** dùng token màu để cả hai theme tự đúng.
-- **Do** đặt con số chính ở đầu màn hình.
+- **Do** đặt con số chính trên dải navy.
 - **Do** hiện "—" khi chưa có tín chỉ.
 
 ### Don't:
 - **Don't** dùng gradient, kính mờ, chữ gradient, bóng phát sáng.
-- **Don't** bọc mỗi số liệu trong một thẻ có biểu tượng.
+- **Don't** bọc nội dung trong thẻ bo tròn giống hệt nhau.
+- **Don't** dùng vàng để trang trí.
 - **Don't** animate khi tải trang.

@@ -90,6 +90,16 @@ export const gpaAPI = {
   getGradeTable: () => api.get('/api/gpa/grade-table'),
 };
 
+// Goal API (mục tiêu GPA tốt nghiệp)
+export const goalAPI = {
+  get: () => api.get('/api/goals/me'),
+  save: (data) => api.put('/api/goals/me', data),
+  delete: () => api.delete('/api/goals/me'),
+  saveCourse: (code, letterGrade) =>
+    api.put(`/api/goals/me/courses/${encodeURIComponent(code)}`, { letter_grade: letterGrade }),
+  deleteCourse: (code) => api.delete(`/api/goals/me/courses/${encodeURIComponent(code)}`),
+};
+
 // Transcript API (nhập bảng điểm PDF)
 export const transcriptAPI = {
   preview: (file) => {

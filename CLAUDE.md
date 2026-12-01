@@ -32,7 +32,7 @@ backend/app/
   routers/     endpoint HTTP, đổi lỗi thành HTTPException
   crud/        truy vấn và logic nghiệp vụ
   services/    tích hợp ngoài (email.py)
-  utils/       gpa.py: quy đổi điểm, tính GPA; transcript.py: đọc bảng điểm PDF
+  utils/       gpa.py: quy đổi điểm, tính GPA; transcript.py: đọc bảng điểm PDF; goal.py: tính mục tiêu GPA
   seed/        dữ liệu khởi tạo
 backend/sql/       script SQL chạy tay
 backend/scripts/   script tiện ích
@@ -43,8 +43,8 @@ frontend/src/
   App.jsx      khai báo route, PrivateRoute / PublicRoute
   api/         axios instance, interceptor, các object *API
   context/     AuthContext, ThemeContext
-  components/  Layout, Modal, Combobox, AppToaster, ImportTranscriptModal, AuthShell, GradeBadge, AnimatedGPA, Spinner
-  utils/       notify.jsx (thông báo), grades.js (màu điểm, xếp loại), errors.js, search.js
+  components/  Layout, Modal, Combobox, Dropdown, AppToaster, ConfirmDialog, ImportTranscriptModal, AuthShell, Board, GradeBadge, GradeInput, RollingNumber, Spinner
+  utils/       notify.jsx (thông báo), grades.js (màu điểm, xếp loại), errors.js, search.js, floatingList.js, confirm.js
   pages/       mỗi màn hình một file
   index.css    Tailwind, biến CSS cho theme, class dùng chung
 ```
@@ -104,9 +104,9 @@ npm run preview
 **Pattern frontend**
 - Function component; state cục bộ bằng `useState`/`useEffect`; state toàn cục bằng Context (`useAuth`, `useTheme`).
 - Gọi API qua các object trong `api/axios.js`, thêm endpoint mới tại đó.
-- Thông báo dùng `notify` trong `utils/notify.jsx` (trang không import `react-hot-toast`): lỗi trong `try/catch` dùng `notify.error`, thành công `notify.success`, nhập liệu chưa đúng `notify.warning`, ngoài ra có `info`, `loading`; xác nhận xóa bằng `window.confirm`.
+- Thông báo dùng `notify` trong `utils/notify.jsx` (trang không import `react-hot-toast`): lỗi trong `try/catch` dùng `notify.error`, thành công `notify.success`, nhập liệu chưa đúng `notify.warning`, ngoài ra có `info`, `loading`; xác nhận xóa bằng `await confirmAction(...)` (`utils/confirm.js`), không dùng `window.confirm`.
 - Sau khi thêm/sửa/xóa thì gọi lại hàm `fetch*`.
-- Style bằng class Tailwind và token màu (`bg-surface`, `text-fg-muted`, `border-line`...), không dùng bảng màu mặc định như `slate`. Class chung: `panel`, `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-icon`, `input-field`. Theme sáng/tối đổi bằng biến CSS trong `index.css`. Hệ thống thiết kế ghi ở `DESIGN.md`.
+- Style bằng class Tailwind và token màu (`bg-surface`, `text-fg-muted`, `border-line`...), không dùng bảng màu mặc định như `slate`. Class chung: `board`, `sheet`, `figure`, `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-icon`, `input-field`. Theme sáng/tối đổi bằng biến CSS trong `index.css`. Hệ thống thiết kế ghi ở `DESIGN.md`.
 
 **Test:** `tests/conftest.py` đặt biến môi trường trước khi import `app.*`, và app test **chỉ gắn router `auth`**. Test router khác thì phải gắn thêm.
 

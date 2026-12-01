@@ -7,6 +7,7 @@ import './index.css'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import AppToaster from './components/AppToaster.jsx'
+import ConfirmDialog from './components/ConfirmDialog.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -15,6 +16,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <MotionConfig reducedMotion="user">
             <App />
+            <ConfirmDialog />
           </MotionConfig>
           <AppToaster />
         </AuthProvider>

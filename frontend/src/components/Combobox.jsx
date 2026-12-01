@@ -1,10 +1,24 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { matchesSearch } from '../utils/search';
+import {
+  FLOATING_CLASS,
+  LIST_CLASS,
+  OPTION_DESCRIPTION_CLASS,
+  OPTION_LABEL_CLASS,
+  getFloatingStyle,
+  optionClass,
+} from '../utils/floatingList';
+
+const LIST_MIN_WIDTH = 288;
 
 /**
  * Ô chọn có tìm kiếm. Chỉ nhận giá trị trong danh sách: chữ gõ vào chỉ để lọc,
  * rời ô mà chưa chọn thì giá trị cũ hiện lại.
+ *
+ * Mặc định danh sách nằm trong luồng (dùng trong hộp thoại). Bật `floating` để danh
+ * sách nổi đè lên nội dung, dùng trong bảng.
  */
 function Combobox({
   id,
@@ -21,12 +35,18 @@ function Combobox({
   emptyMessage = 'Không tìm thấy kết quả',
   loading = false,
   inputClassName = '',
+  ariaLabel,
+  floating = false,
+  selectOnTab = false,
+  disabled = false,
+  onAfterSelect,
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(null); // null: chưa gõ, hiện toàn bộ danh sách
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const [floatingStyle, setFloatingStyle] = useState(null);
   const listId = useId();
 
   const filtered = query
@@ -58,12 +78,27 @@ function Combobox({
     if (isDisabled(option)) return;
     onSelect(option);
     closeList();
-    requestAnimationFrame(() => inputRef.current?.select());
+    requestAnimationFrame(() =>
+      onAfterSelect ? onAfterSelect() : inputRef.current?.select(),
+    );
   };
 
   useEffect(() => {
-    if (open) listRef.current?.scrollIntoView({ block: 'nearest' });
+    if (open && !floating) listRef.current?.scrollIntoView({ block: 'nearest' });
   }, [open]);
+
+  // Danh sách nổi bám theo ô nhập khi cuộn hoặc đổi kích thước cửa sổ.
+  useLayoutEffect(() => {
+    if (!open || !floating) return undefined;
+    const update = () => setFloatingStyle(getFloatingStyle(inputRef.current, LIST_MIN_WIDTH));
+    update();
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+    };
+  }, [open, floating]);
 
   useEffect(() => {
     if (open && activeIndex >= 0) {
@@ -92,6 +127,10 @@ function Combobox({
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
       if (filtered[activeIndex]) choose(filtered[activeIndex]);
+    } else if (e.key === 'Tab' && selectOnTab && open && query && !e.shiftKey) {
+      // Đã gõ để lọc rồi Tab đi: nhận mục đang trỏ, focus chuyển tiếp như thường.
+      const option = filtered[activeIndex];
+      if (option && !isDisabled(option)) onSelect(option);
     } else if (e.key === 'Escape' && open) {
       // Chỉ đóng danh sách, không đóng hộp thoại chứa nó.
       e.preventDefault();
@@ -100,14 +139,59 @@ function Combobox({
     }
   };
 
+  const list = (
+    <ul
+      ref={listRef}
+      id={listId}
+      role="listbox"
+      hidden={!open}
+      style={floating ? floatingStyle ?? undefined : undefined}
+      // Giữ focus ở ô nhập khi bấm hoặc cuộn danh sách.
+      onMouseDown={(e) => e.preventDefault()}
+      className={`${LIST_CLASS} ${floating ? FLOATING_CLASS : 'mt-1 max-h-56'}`}
+    >
+      {open && loading && <li className="px-2 py-2 text-fg-muted">Đang tải...</li>}
+      {open && !loading && filtered.length === 0 && (
+        <li className="px-2 py-2 text-fg-muted">{emptyMessage}</li>
+      )}
+      {open &&
+        !loading &&
+        filtered.map((option, index) => {
+          const disabled = isDisabled(option);
+          return (
+            <li
+              key={getKey(option)}
+              id={optionId(index)}
+              role="option"
+              aria-selected={getLabel(option) === value}
+              aria-disabled={disabled || undefined}
+              onClick={() => choose(option)}
+              onMouseMove={() => !disabled && setActiveIndex(index)}
+              className={optionClass({ active: index === activeIndex, disabled })}
+            >
+              <span className={OPTION_LABEL_CLASS}>{getLabel(option)}</span>
+              {getDescription && (
+                <span className={OPTION_DESCRIPTION_CLASS}>
+                  {getDescription(option)}
+                  {disabled && disabledHint && ` · ${disabledHint}`}
+                </span>
+              )}
+            </li>
+          );
+        })}
+    </ul>
+  );
+
   return (
     <div>
       <div className="relative">
         <input
           ref={inputRef}
           id={id}
+          aria-label={ariaLabel}
           type="text"
           role="combobox"
+          disabled={disabled}
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -134,48 +218,8 @@ function Combobox({
         />
       </div>
 
-      {/* Danh sách nằm trong luồng để không bị vùng cuộn của hộp thoại cắt */}
-      <ul
-        ref={listRef}
-        id={listId}
-        role="listbox"
-        hidden={!open}
-        // Giữ focus ở ô nhập khi bấm hoặc cuộn danh sách.
-        onMouseDown={(e) => e.preventDefault()}
-        className="mt-1 max-h-56 overflow-y-auto rounded-md border border-line-strong bg-surface p-1"
-      >
-        {open && loading && <li className="px-2 py-2 text-fg-muted">Đang tải...</li>}
-        {open && !loading && filtered.length === 0 && (
-          <li className="px-2 py-2 text-fg-muted">{emptyMessage}</li>
-        )}
-        {open &&
-          !loading &&
-          filtered.map((option, index) => {
-            const disabled = isDisabled(option);
-            return (
-              <li
-                key={getKey(option)}
-                id={optionId(index)}
-                role="option"
-                aria-selected={getLabel(option) === value}
-                aria-disabled={disabled || undefined}
-                onClick={() => choose(option)}
-                onMouseMove={() => !disabled && setActiveIndex(index)}
-                className={`rounded px-2 py-2 ${
-                  disabled ? 'cursor-not-allowed text-fg-muted' : 'cursor-pointer'
-                } ${index === activeIndex ? 'bg-subtle' : ''}`}
-              >
-                <span className="block break-words font-medium">{getLabel(option)}</span>
-                {getDescription && (
-                  <span className="block text-xs text-fg-muted">
-                    {getDescription(option)}
-                    {disabled && disabledHint && ` · ${disabledHint}`}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-      </ul>
+      {/* Đưa ra body để không bị bảng hay khối bao ngoài cắt */}
+      {floating ? createPortal(list, document.body) : list}
     </div>
   );
 }

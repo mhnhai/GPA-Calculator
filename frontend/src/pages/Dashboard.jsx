@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import notify from '../utils/notify';
-import { gpaAPI, semesterAPI } from '../api/axios';
-import { Plus, Trash2, Edit3, RotateCcw, FileUp } from 'lucide-react';
-import AnimatedGPA from '../components/AnimatedGPA';
+import confirmAction from '../utils/confirm';
+import { gpaAPI, semesterAPI, goalAPI } from '../api/axios';
+import { ChevronRight, Edit3, FileUp, Keyboard, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Board, BoardStat, PageBody } from '../components/Board';
+import GradeBadge from '../components/GradeBadge';
+import RollingNumber from '../components/RollingNumber';
+import Dropdown from '../components/Dropdown';
 import ImportTranscriptModal from '../components/ImportTranscriptModal';
 import Modal from '../components/Modal';
 import Spinner from '../components/Spinner';
-import { GRADE_STYLES, getClassification } from '../utils/grades';
+import { getClassification } from '../utils/grades';
 
 // Helper function to generate semester name
 const generateSemesterName = (year, semesterNumber) => {
@@ -34,37 +38,30 @@ function SemesterFields({ value, onChange }) {
           <label htmlFor="semester-year" className="field-label">
             Năm học
           </label>
-          <select
+          <Dropdown
             id="semester-year"
             value={value.year}
-            onChange={(e) => onChange({ ...value, year: parseInt(e.target.value) })}
-            className="input-field"
-          >
-            {generateYearOptions().map(year => (
-              <option key={year} value={year}>
-                {year} - {year + 1}
-              </option>
-            ))}
-          </select>
+            options={generateYearOptions().map((year) => ({
+              value: year,
+              label: `${year} - ${year + 1}`,
+            }))}
+            onChange={(year) => onChange({ ...value, year })}
+          />
         </div>
         <div>
           <label htmlFor="semester-number" className="field-label">
             Học kỳ
           </label>
-          <select
+          <Dropdown
             id="semester-number"
             value={value.semester_number}
-            onChange={(e) => onChange({ ...value, semester_number: parseInt(e.target.value) })}
-            className="input-field"
-          >
-            <option value={1}>Học kỳ 1</option>
-            <option value={2}>Học kỳ 2</option>
-            <option value={3}>Học kỳ 3</option>
-          </select>
+            options={[1, 2, 3].map((number) => ({ value: number, label: `Học kỳ ${number}` }))}
+            onChange={(number) => onChange({ ...value, semester_number: number })}
+          />
         </div>
       </div>
 
-      <p className="rounded-md bg-subtle px-3 py-2.5 text-fg-muted">
+      <p className="bg-subtle px-3 py-2.5 text-fg-muted">
         Tên học kỳ:{' '}
         <span className="font-medium text-fg">
           {generateSemesterName(value.year, value.semester_number)}
@@ -78,17 +75,170 @@ function ClassificationBadge({ gpa }) {
   const classification = getClassification(gpa);
   if (!classification) return null;
   return (
-    <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-semibold ${GRADE_STYLES[classification.grade]}`}
-    >
+    <span className="inline-flex items-center border-2 border-board-fg px-2.5 py-1 text-base font-bold">
       {classification.label}
     </span>
   );
 }
 
+const GOAL_STATUS = {
+  reachable: 'Còn đạt được',
+  unreachable: 'Chưa thể đạt',
+  missing_total: 'Cần nhập tổng tín chỉ',
+};
+
+/** Mục tiêu GPA tốt nghiệp, dẫn sang trang Mục tiêu. */
+function GoalLine({ goal }) {
+  if (!goal) return null;
+  const linkClass = 'font-bold underline underline-offset-4 hover:decoration-2';
+  if (goal.target_gpa === null) {
+    return (
+      <p className="mt-7">
+        <Link to="/goal" className={linkClass}>
+          Đặt mục tiêu GPA tốt nghiệp
+        </Link>
+      </p>
+    );
+  }
+  let status = GOAL_STATUS[goal.status];
+  if (goal.status === 'completed') status = goal.achieved ? 'Đã đạt' : 'Chưa đạt';
+
+  return (
+    <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <Link to="/goal" className={linkClass}>
+        Mục tiêu <span className="num">{goal.target_gpa.toFixed(2)}</span>
+      </Link>
+      {status && <span className="text-board-muted">{status}</span>}
+    </p>
+  );
+}
+
+const formatSemesterGpa = (semester) =>
+  semester.total_credits > 0 ? semester.semester_gpa.toFixed(2) : '—';
+
+/** Một học kỳ trong bảng điểm: dòng tiêu đề có GPA, mở ra là các môn. */
+function SemesterGroup({ semester, open, onToggle, onEdit, onDelete }) {
+  const courses = [...semester.courses].sort((a, b) => a.id - b.id);
+  const overLimit = semester.total_credits > semester.max_credits;
+  const detailPath = `/semester/${semester.id}`;
+
+  return (
+    <motion.tbody
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      className="border-b-2 border-fg"
+    >
+      <tr className="cursor-pointer hover:bg-subtle" onClick={onToggle}>
+        <th scope="rowgroup" className="table-cell py-3 text-left">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggle();
+            }}
+            className="flex items-start gap-2 text-left text-base font-bold"
+          >
+            <ChevronRight
+              className={`mt-0.5 h-5 w-5 shrink-0 transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
+              aria-hidden="true"
+            />
+            {semester.name}
+          </button>
+          <p className="num mt-0.5 pl-7 text-xs font-normal text-fg-muted sm:hidden">
+            {courses.length} môn
+          </p>
+        </th>
+        <td className="table-cell num hidden text-fg-muted sm:table-cell">{courses.length} môn</td>
+        <td className={`table-cell num text-right font-semibold ${overLimit ? 'text-warning' : ''}`}>
+          <span title={overLimit ? 'Vượt số tín chỉ tối đa' : undefined}>
+            {semester.total_credits}/{semester.max_credits}
+          </span>
+        </td>
+        <td className="table-cell text-right text-xs text-fg-muted">GPA</td>
+        <td className="table-cell figure text-right text-2xl">{formatSemesterGpa(semester)}</td>
+        <td className="table-cell hidden pr-0 sm:table-cell" onClick={(e) => e.stopPropagation()}>
+          <div className="flex justify-end">
+            <Link
+              to={detailPath}
+              className="btn-icon"
+              title="Nhập điểm"
+              aria-label={`Nhập điểm ${semester.name}`}
+            >
+              <Keyboard className="h-4 w-4" />
+            </Link>
+            <button
+              type="button"
+              onClick={onEdit}
+              className="btn-icon"
+              title="Sửa học kỳ"
+              aria-label={`Sửa ${semester.name}`}
+            >
+              <Edit3 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onDelete}
+              className="btn-icon hover:text-danger"
+              title="Xóa học kỳ"
+              aria-label={`Xóa ${semester.name}`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        </td>
+      </tr>
+
+      {open &&
+        courses.map((course) => (
+          <tr key={course.id} className="border-t border-line">
+            <td className="table-cell pl-9">
+              {course.course_name}
+              <span className="num block text-xs text-fg-muted sm:hidden">{course.course_code}</span>
+            </td>
+            <td className="table-cell num hidden text-fg-muted sm:table-cell">{course.course_code}</td>
+            <td className="table-cell num text-right">{course.credits}</td>
+            <td className="table-cell text-right">
+              <GradeBadge letter={course.letter_grade} />
+            </td>
+            <td className="table-cell num text-right font-semibold">
+              {course.grade_point.toFixed(1)}
+            </td>
+            <td className="hidden sm:table-cell" />
+          </tr>
+        ))}
+
+      {open && (
+        <tr className="border-t border-line">
+          <td colSpan={6} className="py-2 pl-9">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {courses.length === 0 && <span className="text-fg-muted">Chưa có môn học nào.</span>}
+              <Link to={detailPath} className="link py-1">
+                Nhập điểm học kỳ này
+              </Link>
+              <span className="ml-auto flex gap-1 sm:hidden">
+                <button type="button" onClick={onEdit} className="btn-ghost">
+                  Sửa
+                </button>
+                <button type="button" onClick={onDelete} className="btn-ghost hover:text-danger">
+                  Xóa
+                </button>
+              </span>
+            </div>
+          </td>
+        </tr>
+      )}
+    </motion.tbody>
+  );
+}
+
 function Dashboard() {
-  const navigate = useNavigate();
+  // Học kỳ người dùng đã tự mở hoặc đóng; còn lại chỉ học kỳ mới nhất mở sẵn.
+  const [openState, setOpenState] = useState({});
   const [summary, setSummary] = useState(null);
+  const [goal, setGoal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -105,6 +255,7 @@ function Dashboard() {
 
   useEffect(() => {
     fetchSummary();
+    fetchGoal();
   }, []);
 
   // Get unique years from semesters for filter
@@ -137,9 +288,19 @@ function Dashboard() {
     }
   };
 
+  const fetchGoal = async () => {
+    try {
+      const response = await goalAPI.get();
+      setGoal(response.data);
+    } catch (error) {
+      notify.error('Không thể tải mục tiêu GPA');
+    }
+  };
+
   const handleRetry = () => {
     setLoading(true);
     fetchSummary();
+    fetchGoal();
   };
 
   const handleAddSemester = async (e) => {
@@ -183,14 +344,18 @@ function Dashboard() {
   };
 
   const handleDeleteSemester = async (id, name) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa "${name}"? Tất cả môn học trong học kỳ này cũng sẽ bị xóa.`)) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: 'Xóa học kỳ',
+      message: `Bạn có chắc muốn xóa "${name}"? Tất cả môn học trong học kỳ này cũng sẽ bị xóa.`,
+      confirmLabel: 'Xóa học kỳ',
+    });
+    if (!confirmed) return;
 
     try {
       await semesterAPI.delete(id);
       notify.success('Xóa học kỳ thành công!');
       fetchSummary();
+      fetchGoal();
     } catch (error) {
       notify.error('Không thể xóa học kỳ');
     }
@@ -202,205 +367,162 @@ function Dashboard() {
 
   if (!summary) {
     return (
-      <div className="panel px-4 py-12 text-center">
-        <h1 className="text-base font-semibold">Không tải được bảng điểm</h1>
-        <p className="mt-1 text-fg-muted">Kiểm tra kết nối mạng rồi thử lại.</p>
-        <button type="button" onClick={handleRetry} className="btn-secondary mt-4">
-          <RotateCcw className="h-4 w-4" />
-          Thử lại
-        </button>
-      </div>
+      <PageBody>
+        <div className="sheet py-12 text-center">
+          <h1 className="text-base font-bold">Không tải được bảng điểm</h1>
+          <p className="mt-1 text-fg-muted">Kiểm tra kết nối mạng rồi thử lại.</p>
+          <button type="button" onClick={handleRetry} className="btn-secondary mt-4">
+            <RotateCcw className="h-4 w-4" />
+            Thử lại
+          </button>
+        </div>
+      </PageBody>
     );
   }
 
   const semesters = summary.semesters || [];
   const totalCredits = summary.total_credits || 0;
   const cumulativeGpa = summary.cumulative_gpa || 0;
+  // API trả học kỳ mới nhất đứng đầu.
+  const newestId = semesters[0]?.id;
+  const isOpen = (semesterId) => openState[semesterId] ?? semesterId === newestId;
+  const toggleSemester = (semesterId) =>
+    setOpenState((current) => ({ ...current, [semesterId]: !isOpen(semesterId) }));
 
   return (
-    <div className="space-y-6 md:space-y-8">
+    <div>
       {/* Tổng quan */}
-      <section
-        aria-label="Tổng quan"
-        className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4"
-      >
-        <div>
-          <h1 className="font-medium text-fg-muted">GPA tích lũy</h1>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="whitespace-nowrap">
-              {totalCredits > 0 ? (
-                <AnimatedGPA
-                  value={cumulativeGpa}
-                  className="text-6xl font-semibold leading-none tracking-tight"
-                />
-              ) : (
-                <span className="num text-6xl font-semibold leading-none text-fg-muted">—</span>
-              )}
-              <span className="num ml-2 text-lg text-fg-muted">/ 4.00</span>
-            </span>
-            {totalCredits > 0 && <ClassificationBadge gpa={cumulativeGpa} />}
-          </p>
-        </div>
-        <dl className="flex gap-8">
+      <Board aria-label="Tổng quan">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <div>
-            <dt className="text-fg-muted">Tín chỉ tích lũy</dt>
-            <dd className="num mt-1 text-2xl font-semibold">{totalCredits}</dd>
-          </div>
-          <div>
-            <dt className="text-fg-muted">Số học kỳ</dt>
-            <dd className="num mt-1 text-2xl font-semibold">{semesters.length}</dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* Danh sách học kỳ */}
-      <section className="panel overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-          <h2 className="section-title mr-auto">
-            Học kỳ
-            {semesters.length > 0 && filteredSemesters.length !== semesters.length && (
-              <span className="num ml-2 font-normal text-fg-muted">
-                {filteredSemesters.length}/{semesters.length}
+            <h1 className="text-base font-semibold text-board-muted">GPA tích lũy</h1>
+            <p className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-6">
+              <span className="whitespace-nowrap">
+                {totalCredits > 0 ? (
+                  <RollingNumber value={cumulativeGpa} className="text-8xl md:text-9xl" />
+                ) : (
+                  <span className="figure text-8xl text-board-muted md:text-9xl">—</span>
+                )}
+                <span className="figure ml-2 text-3xl text-board-muted">/ 4.00</span>
               </span>
-            )}
-          </h2>
-          {filterYear !== 'all' && (
-            <button type="button" onClick={resetFilters} className="btn-ghost">
-              <RotateCcw className="h-3.5 w-3.5" />
-              Xóa lọc
-            </button>
-          )}
-          {semesters.length > 0 && (
-            <select
-              value={filterYear}
-              onChange={(e) => setFilterYear(e.target.value)}
-              aria-label="Lọc theo năm học"
-              className="input-field order-last w-full sm:order-none sm:w-44"
-            >
-              <option value="all">Tất cả năm học</option>
-              {getAvailableYears().map(year => (
-                <option key={year} value={year}>
-                  {year} - {year + 1}
-                </option>
-              ))}
-            </select>
-          )}
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-            <button type="button" onClick={() => setShowImportModal(true)} className="btn-secondary">
-              <FileUp className="h-4 w-4 shrink-0" />
-              Nhập bảng điểm
-            </button>
-            <button type="button" onClick={() => setShowAddModal(true)} className="btn-primary">
-              <Plus className="h-4 w-4" />
-              Thêm học kỳ
-            </button>
-          </div>
-        </div>
-
-        {semesters.length === 0 ? (
-          <div className="px-4 py-12 text-center">
-            <h3 className="text-base font-semibold">Chưa có học kỳ nào</h3>
-            <p className="mt-1 text-fg-muted">
-              Nhập bảng điểm PDF hoặc thêm học kỳ đầu tiên để xem GPA.
+              {totalCredits > 0 && <ClassificationBadge gpa={cumulativeGpa} />}
             </p>
+            <GoalLine goal={goal} />
           </div>
-        ) : filteredSemesters.length === 0 ? (
-          <div className="px-4 py-12 text-center">
-            <h3 className="text-base font-semibold">Không tìm thấy học kỳ</h3>
-            <p className="mt-1 text-fg-muted">Không có học kỳ nào phù hợp với bộ lọc.</p>
-            <button type="button" onClick={resetFilters} className="btn-secondary mt-4">
-              <RotateCcw className="h-4 w-4" />
-              Xóa bộ lọc
-            </button>
+          <dl className="flex gap-10">
+            <BoardStat label="Tín chỉ tích lũy">{totalCredits}</BoardStat>
+            <BoardStat label="Số học kỳ">{semesters.length}</BoardStat>
+          </dl>
+        </div>
+      </Board>
+
+      {/* Bảng điểm */}
+      <PageBody>
+        <section>
+          <div className="sheet-head">
+            <h2 className="section-title mr-auto">
+              Bảng điểm
+              {semesters.length > 0 && filteredSemesters.length !== semesters.length && (
+                <span className="num ml-2 font-normal text-fg-muted">
+                  {filteredSemesters.length}/{semesters.length} học kỳ
+                </span>
+              )}
+            </h2>
+            {filterYear !== 'all' && (
+              <button type="button" onClick={resetFilters} className="btn-ghost">
+                <RotateCcw className="h-3.5 w-3.5" />
+                Xóa lọc
+              </button>
+            )}
+            {semesters.length > 0 && (
+              <Dropdown
+                value={filterYear}
+                options={[
+                  { value: 'all', label: 'Tất cả năm học' },
+                  ...getAvailableYears().map((year) => ({
+                    value: String(year),
+                    label: `${year} - ${year + 1}`,
+                  })),
+                ]}
+                onChange={setFilterYear}
+                ariaLabel="Lọc theo năm học"
+                className="order-last w-full sm:order-none sm:w-44"
+              />
+            )}
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+              <button type="button" onClick={() => setShowImportModal(true)} className="btn-secondary">
+                <FileUp className="h-4 w-4 shrink-0" />
+                Nhập bảng điểm
+              </button>
+              <button type="button" onClick={() => setShowAddModal(true)} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                Thêm học kỳ
+              </button>
+            </div>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th scope="col" className="table-head text-left">Học kỳ</th>
-                  <th scope="col" className="table-head hidden text-right sm:table-cell">Số môn</th>
-                  <th scope="col" className="table-head hidden text-right sm:table-cell">Tín chỉ</th>
-                  <th scope="col" className="table-head text-right">GPA</th>
-                  <th scope="col" className="table-head w-px">
-                    <span className="sr-only">Thao tác</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+
+          {semesters.length === 0 ? (
+            <div className="border-t border-fg py-12 text-center">
+              <h3 className="text-base font-bold">Chưa có học kỳ nào</h3>
+              <p className="mt-1 text-fg-muted">
+                Nhập bảng điểm PDF hoặc thêm học kỳ đầu tiên để xem GPA.
+              </p>
+            </div>
+          ) : filteredSemesters.length === 0 ? (
+            <div className="border-t border-fg py-12 text-center">
+              <h3 className="text-base font-bold">Không tìm thấy học kỳ</h3>
+              <p className="mt-1 text-fg-muted">Không có học kỳ nào phù hợp với bộ lọc.</p>
+              <button type="button" onClick={resetFilters} className="btn-secondary mt-4">
+                <RotateCcw className="h-4 w-4" />
+                Xóa bộ lọc
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th scope="col" className="table-head text-left">Môn học</th>
+                    <th scope="col" className="table-head hidden text-left sm:table-cell">Mã học phần</th>
+                    <th scope="col" className="table-head text-right">
+                      <abbr title="Tín chỉ" className="no-underline">TC</abbr>
+                    </th>
+                    <th scope="col" className="table-head text-right">Điểm</th>
+                    <th scope="col" className="table-head text-right">Hệ 4</th>
+                    <th scope="col" className="table-head hidden w-px sm:table-cell">
+                      <span className="sr-only">Thao tác</span>
+                    </th>
+                  </tr>
+                </thead>
                 <AnimatePresence initial={false}>
                   {filteredSemesters.map((semester) => (
-                    <motion.tr
+                    <SemesterGroup
                       key={semester.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.18 }}
-                      onClick={() => navigate(`/semester/${semester.id}`)}
-                      className="cursor-pointer transition-colors hover:bg-subtle"
-                    >
-                      <td className="table-cell py-3">
-                        <Link
-                          to={`/semester/${semester.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="rounded font-medium underline-offset-4 hover:underline"
-                        >
-                          {semester.name}
-                        </Link>
-                        <p className="mt-0.5 text-xs text-fg-muted sm:hidden">
-                          {semester.courses.length} môn · {semester.total_credits}/{semester.max_credits} tín chỉ
-                        </p>
-                      </td>
-                      <td className="table-cell num hidden text-right sm:table-cell">
-                        {semester.courses.length}
-                      </td>
-                      <td className="table-cell num hidden text-right sm:table-cell">
-                        <span className={semester.total_credits > semester.max_credits ? 'text-warning' : ''}>
-                          {semester.total_credits}/{semester.max_credits}
-                        </span>
-                      </td>
-                      <td className="table-cell num text-right text-base font-semibold">
-                        {semester.total_credits > 0 ? semester.semester_gpa.toFixed(2) : '—'}
-                      </td>
-                      <td className="table-cell cursor-default pl-0 pr-2" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingSemester(semester);
-                              setShowEditModal(true);
-                            }}
-                            className="btn-icon"
-                            title="Sửa"
-                            aria-label={`Sửa ${semester.name}`}
-                          >
-                            <Edit3 className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteSemester(semester.id, semester.name)}
-                            className="btn-icon hover:text-danger"
-                            title="Xóa"
-                            aria-label={`Xóa ${semester.name}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
+                      semester={semester}
+                      open={isOpen(semester.id)}
+                      onToggle={() => toggleSemester(semester.id)}
+                      onEdit={() => {
+                        setEditingSemester(semester);
+                        setShowEditModal(true);
+                      }}
+                      onDelete={() => handleDeleteSemester(semester.id, semester.name)}
+                    />
                   ))}
                 </AnimatePresence>
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </table>
+            </div>
+          )}
+        </section>
+      </PageBody>
 
       <ImportTranscriptModal
         open={showImportModal}
         onClose={() => setShowImportModal(false)}
         semesters={semesters}
-        onImported={fetchSummary}
+        onImported={() => {
+          fetchSummary();
+          fetchGoal();
+        }}
       />
 
       <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Thêm học kỳ">

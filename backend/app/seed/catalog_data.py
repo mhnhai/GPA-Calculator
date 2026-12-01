@@ -286,6 +286,75 @@ COURSE_CATALOG = [
     ("KL415E", "Chuyên đề luật hành chính và tố tụng hành chính", 2),
     ("KL416E", "Chuyên đề luật sở hữu trí tuệ và chuyển giao công nghệ", 2),
     ("KL417E", "Pháp luật về bảo vệ quyền lợi người tiêu dùng", 2),
+
+    # ========== NGÀNH TOÁN ỨNG DỤNG ==========
+
+    # Đại cương
+    ("KL010E", "Pháp luật đại cương và quyền con người", 2),
+    ("TN100", "Phương pháp nghiên cứu khoa học - TTK", 2),
+    ("TN079", "Lập trình Python căn bản", 3),
+
+    # Cơ sở ngành
+    ("TN066E", "Logic toán học", 2),
+    ("TN093", "Đại số tuyến tính - TK", 3),
+    ("TN081", "Phép tính vi tích phân hàm một biến", 4),
+    ("TN440E", "Xác suất và thống kê - TTK", 4),
+    ("TN082", "Phép tính vi tích phân hàm nhiều biến", 3),
+    ("TN160", "Đại số đại cương", 3),
+    ("SP304E", "Quy hoạch tuyến tính", 2),
+    ("TN050", "Phương trình vi phân - TUD", 2),
+    ("TN464", "Giải tích thực", 3),
+    ("TN189", "Giải tích phức", 3),
+    ("TN344", "Phương pháp tính - TTK", 3),
+    ("TN191", "Giải tích hàm", 3),
+    ("TN164", "Lý thuyết độ đo và tích phân", 3),
+    ("TN075E", "Anh văn chuyên môn Toán ứng dụng", 2),
+
+    # Chuyên ngành bắt buộc
+    ("TN544", "Lý thuyết đồ thị và ứng dụng", 3),
+    ("TN372", "Mô hình toán học", 3),
+    ("TN556", "Ứng dụng Matlab trong tính toán số và dữ liệu", 3),
+    ("TN545", "Giải tích tensor và ứng dụng", 3),
+    ("TN346E", "Xử lý số liệu thống kê", 3),
+    ("TN546", "Mô phỏng", 3),
+    ("TN547", "Ứng dụng toán cho học máy", 3),
+    ("TN441", "Thống kê nhiều chiều", 3),
+    ("TN557", "Thực tập và thực tế - TUD", 1),
+    ("TN539", "Phương trình đạo hàm riêng - TUD", 3),
+    ("TN442", "Quá trình ngẫu nhiên", 3),
+    ("TN548", "Chuỗi thời gian", 3),
+    ("TN549", "Phương pháp số cho đại số tuyến tính", 2),
+
+    # Tự chọn chuyên ngành 1
+    ("TN370", "Xác suất nâng cao", 3),
+    ("TN558", "Lý thuyết trò chơi ngẫu nhiên", 3),
+    ("TN559", "Tính toán ngẫu nhiên", 2),
+    ("TN467E", "Phân loại và phân tích chùm", 3),
+    ("TN443", "Thống kê kinh tế - xã hội", 3),
+    ("TN560", "Mô hình tuyến tính", 3),
+    ("TN355", "Thống kê Bayes", 3),
+    ("TN185", "Cấu trúc dữ liệu - TTK", 3),
+    ("TN495", "Khai thác dữ liệu", 3),
+    ("TN561", "Học sâu", 2),
+    ("TN562", "Đại số tuyến tính ứng dụng", 3),
+    ("TN426", "Ứng dụng tin học cho toán", 3),
+    ("TN563", "Lý thuyết hàm đa trị", 3),
+    ("TN564", "Giải tích hàm khoảng", 3),
+    ("TN354E", "Thuật toán tối ưu", 2),
+    ("TN462E", "Chuyên đề Toán ứng dụng", 2),
+    ("TN565", "Chuyên đề Toán ứng dụng phổ thông", 3),
+
+    # Tự chọn chuyên ngành 2 / Tốt nghiệp
+    ("TN360", "Luận văn tốt nghiệp - TTK", 10),
+    ("TN253", "Tiểu luận tốt nghiệp - TTK", 4),
+    ("TN566", "Thực tập cơ sở Toán ứng dụng", 6),
+    ("TN080", "Toán tài chính", 3),
+    ("TN469E", "Phương pháp số hiện đại", 3),
+    ("TN278E", "Hệ động lực", 3),
+    ("TN540E", "Lý thuyết mật mã", 3),
+    ("TN352", "Lý thuyết quy hoạch phi tuyến", 2),
+    ("TN487E", "Chuyên đề thống kê ứng dụng", 2),
+    ("SG156", "Ứng dụng công nghệ thông tin trong dạy học Toán", 2),
 ]
 
 # Học phần điều kiện (*)
