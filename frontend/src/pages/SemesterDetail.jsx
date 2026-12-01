@@ -1,16 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import notify from '../utils/notify';
+import confirmAction from '../utils/confirm';
 import { semesterAPI, courseAPI, catalogAPI, curriculumAPI, gpaAPI } from '../api/axios';
 import { ArrowLeft, Plus, Trash2, Search, Library, RotateCcw } from 'lucide-react';
-import AnimatedGPA from '../components/AnimatedGPA';
+import { Board, BoardStat, PageBody } from '../components/Board';
 import Combobox from '../components/Combobox';
+import GradeInput from '../components/GradeInput';
 import Modal from '../components/Modal';
+import RollingNumber from '../components/RollingNumber';
 import Spinner from '../components/Spinner';
 import { matchesSearch } from '../utils/search';
 import { getErrorMessage } from '../utils/errors';
-import { GRADE_STYLES } from '../utils/grades';
 
 // Grade options with corresponding score
 const GRADE_OPTIONS = [
@@ -121,7 +123,7 @@ function ImproveToggle({ checked, onChange, count }) {
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 shrink-0 accent-[rgb(var(--accent))]"
+        className="check"
       />
       <span>
         Học cải thiện <span className="num text-fg-muted">({count} môn)</span>
@@ -142,88 +144,94 @@ function CurriculumError({ onRetry }) {
   );
 }
 
-function CourseFields({ value, onChange, curriculum, options }) {
-  // Chọn ở ô mã hay ô tên đều điền đủ mã, tên và số tín chỉ.
-  const handleSelectCourse = (course) =>
-    onChange({
-      ...value,
-      course_code: course.course_code,
-      course_name: course.course_name,
-      credits: course.credits,
-    });
+const focusById = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
-  const comboboxProps = {
-    ...courseComboboxProps(curriculum, options),
-    onSelect: handleSelectCourse,
+/**
+ * Dòng thêm môn nằm dưới bảng, dùng được hoàn toàn bằng bàn phím: gõ mã hoặc tên,
+ * Enter chọn môn, chọn điểm chữ, Enter để thêm rồi quay lại ô mã.
+ */
+function EntryRow({ curriculum, options, onAdd }) {
+  const [picked, setPicked] = useState(null);
+  const [letter, setLetter] = useState('');
+
+  const submit = async (grade) => {
+    setLetter(grade);
+    if (!picked) {
+      notify.warning('Vui lòng chọn môn học');
+      focusById('entry-course');
+      return;
+    }
+    if (!grade) {
+      notify.warning('Vui lòng chọn điểm chữ');
+      focusById('entry-grade');
+      return;
+    }
+    if (!options.some((course) => course.course_code === picked.course_code)) {
+      notify.warning('Môn này đã học. Tích "Học cải thiện" nếu muốn học lại');
+      focusById('entry-course');
+      return;
+    }
+
+    // Trả dòng nhập về trống ngay để gõ tiếp môn sau trong lúc đang lưu.
+    const course = picked;
+    setPicked(null);
+    setLetter('');
+    focusById('entry-course');
+    const saved = await onAdd(course, grade);
+    if (!saved) {
+      setPicked((current) => current || course);
+      setLetter((current) => current || grade);
+    }
   };
 
   return (
-    <>
-      <div>
-        <label htmlFor="course-code" className="field-label">
-          Mã học phần
-        </label>
-        <Combobox
-          {...comboboxProps}
-          id="course-code"
-          value={value.course_code}
-          getLabel={(course) => course.course_code}
-          getDescription={(course) => `${course.course_name}${improveText(course)}`}
-          inputClassName="num"
-          placeholder="Chọn mã học phần"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="course-name" className="field-label">
-          Tên học phần
-        </label>
-        <Combobox
-          {...comboboxProps}
-          id="course-name"
-          value={value.course_name}
-          getLabel={(course) => course.course_name}
-          getDescription={(course) =>
-            `${course.course_code} · ${course.credits} tín chỉ${improveText(course)}`
-          }
-          placeholder="Chọn tên học phần"
-        />
-      </div>
-
-      {curriculum.error && <CurriculumError onRetry={curriculum.retry} />}
-
-      <div className="grid grid-cols-[1fr_2fr] gap-3">
-        <div>
-          <label htmlFor="course-credits" className="field-label">
-            Số tín chỉ
-          </label>
-          <input
-            id="course-credits"
-            type="number"
-            value={value.credits}
-            disabled
-            className="input-field num"
+    <div className="border-t-2 border-fg bg-subtle p-3">
+      <h3 className="font-bold">Thêm môn học</h3>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div data-grade-end className="w-full sm:w-auto sm:flex-1">
+          <Combobox
+            {...courseComboboxProps(curriculum, options)}
+            id="entry-course"
+            ariaLabel="Mã hoặc tên môn cần thêm"
+            value={picked ? `${picked.course_code} · ${picked.course_name}` : ''}
+            getLabel={(course) => course.course_name}
+            getDescription={(course) =>
+              `${course.course_code} · ${course.credits} tín chỉ${improveText(course)}`
+            }
+            onSelect={setPicked}
+            onAfterSelect={() => document.getElementById('entry-grade')?.focus()}
+            selectOnTab
+            floating
+            placeholder="Gõ mã hoặc tên môn"
           />
         </div>
-        <div>
-          <label htmlFor="course-grade" className="field-label">
-            Điểm chữ
-          </label>
-          <select
-            id="course-grade"
-            value={value.letter_grade}
-            onChange={(e) => onChange({ ...value, letter_grade: e.target.value })}
-            className="input-field"
-          >
-            {GRADE_OPTIONS.map(grade => (
-              <option key={grade.letter} value={grade.letter}>
-                {grade.label} → {grade.point.toFixed(1)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <span className="num mr-auto w-12 text-fg-muted sm:mr-0 sm:text-right">
+          {picked ? `${picked.credits} TC` : '– TC'}
+        </span>
+        <GradeInput
+          id="entry-grade"
+          value={letter}
+          options={GRADE_OPTIONS}
+          onCommit={setLetter}
+          onEnter={submit}
+          ariaLabel="Điểm chữ của môn cần thêm"
+          className="w-20"
+        />
+        <button type="button" onClick={() => submit(letter)} className="btn-primary">
+          <Plus className="h-4 w-4" />
+          Thêm
+        </button>
       </div>
-    </>
+      <p className="mt-2 text-xs text-fg-muted [@media(pointer:coarse)]:hidden">
+        Enter chọn môn, gõ chữ hoặc mở danh sách bằng mũi tên để chọn điểm, Enter để thêm.
+        Trong cột điểm: Enter xuống dòng, Esc trả lại điểm cũ.
+      </p>
+      {curriculum.error && (
+        <div className="mt-2">
+          <CurriculumError onRetry={curriculum.retry} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -274,36 +282,28 @@ function CourseRow({ course, curriculum, options, saving, onUpdate, onDelete }) 
             `${item.course_code} · ${item.credits} tín chỉ${improveText(item)}`
           }
         />
-        <div className="mt-2 grid grid-cols-[1fr_4.5rem] gap-2 sm:hidden">
+        <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-3 sm:hidden">
           {codeBox('narrow')}
-          <CreditField course={course} />
+          <span className="num text-fg-muted">{course.credits} TC</span>
         </div>
       </td>
-      <td className="table-cell hidden w-20 px-2 sm:table-cell">
-        <CreditField course={course} />
-      </td>
-      <td className="table-cell w-24 px-2">
-        <select
+      <td className="table-cell num hidden w-14 text-right sm:table-cell">{course.credits}</td>
+      <td className="table-cell w-24 text-center">
+        <GradeInput
           value={letter}
-          disabled={saving}
-          onChange={(e) => onUpdate(course, { score: getScoreFromLetter(e.target.value) })}
-          aria-label={`Điểm chữ của môn ${course.course_name}`}
-          className={`input-field num font-semibold ${GRADE_STYLES[letter] || ''}`}
-        >
-          {GRADE_OPTIONS.map((grade) => (
-            <option key={grade.letter} value={grade.letter} className="bg-surface text-fg">
-              {grade.letter}
-            </option>
-          ))}
-        </select>
-        <p className="num mt-0.5 text-center text-xs text-fg-muted sm:hidden">
+          options={GRADE_OPTIONS}
+          onCommit={(next) => onUpdate(course, { score: getScoreFromLetter(next) })}
+          ariaLabel={`Điểm chữ của môn ${course.course_name}`}
+          className="w-20"
+        />
+        <p className="num mt-0.5 text-xs text-fg-muted sm:hidden">
           {course.grade_point.toFixed(1)}
         </p>
       </td>
-      <td className="table-cell num hidden text-right font-semibold sm:table-cell">
+      <td className="table-cell figure hidden w-16 text-right text-xl sm:table-cell">
         {course.grade_point.toFixed(1)}
       </td>
-      <td className="table-cell pl-0 pr-2">
+      <td className="table-cell w-px pr-0">
         <button
           type="button"
           onClick={() => onDelete(course.id, course.course_name)}
@@ -318,35 +318,20 @@ function CourseRow({ course, curriculum, options, saving, onUpdate, onDelete }) 
   );
 }
 
-/** Số tín chỉ đi theo môn đã chọn, không sửa tay. */
-function CreditField({ course }) {
-  return (
-    <input
-      type="text"
-      value={course.credits}
-      disabled
-      aria-label={`Số tín chỉ của môn ${course.course_name}`}
-      className="input-field num"
-    />
-  );
-}
-
 function SemesterDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [semester, setSemester] = useState(null);
   const [gpaSummary, setGpaSummary] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showAddModal, setShowAddModal] = useState(false);
   const [showCatalogModal, setShowCatalogModal] = useState(false);
   const [savingId, setSavingId] = useState(null);
   const [showImprove, setShowImprove] = useState(false);
-  const [newCourse, setNewCourse] = useState({
-    course_code: '',
-    course_name: '',
-    credits: '3',
-    letter_grade: 'A',
-  });
+  // Mã môn đang được lưu từ dòng nhập, tạm ẩn khỏi danh sách chọn.
+  const [pendingCodes, setPendingCodes] = useState([]);
+  // Nhập nhanh tạo nhiều lượt tải chồng nhau: chỉ nhận kết quả của lượt mới nhất.
+  const semesterRequest = useRef(0);
+  const summaryRequest = useRef(0);
 
   // Môn học chung + môn ngành của user
   const [curriculumCourses, setCurriculumCourses] = useState([]);
@@ -368,8 +353,10 @@ function SemesterDetail() {
   }, []);
 
   const fetchSemester = async () => {
+    const request = ++semesterRequest.current;
     try {
       const response = await semesterAPI.getOne(id);
+      if (request !== semesterRequest.current) return;
       setSemester(response.data);
     } catch (error) {
       notify.error('Không thể tải dữ liệu học kỳ');
@@ -380,8 +367,10 @@ function SemesterDetail() {
   };
 
   const fetchGpaSummary = async () => {
+    const request = ++summaryRequest.current;
     try {
       const response = await gpaAPI.getSummary();
+      if (request !== summaryRequest.current) return;
       setGpaSummary(response.data);
     } catch (error) {
       console.error('Không thể tải GPA tích lũy');
@@ -478,35 +467,30 @@ function SemesterDetail() {
     }
   };
 
-  const handleAddCourse = async (e) => {
-    e.preventDefault();
-    if (!newCourse.course_code || !newCourse.course_name) {
-      notify.warning('Vui lòng chọn môn học');
-      return;
-    }
-    if (!addOptions.some((course) => course.course_code === newCourse.course_code)) {
-      notify.warning('Môn này đã học. Tích "Học cải thiện" nếu muốn học lại');
-      return;
-    }
-
-    const score = getScoreFromLetter(newCourse.letter_grade);
-    const credits = parseInt(newCourse.credits) || 1;
+  /** Lưu môn từ dòng nhập. Trả về false nếu lưu lỗi để dòng nhập giữ lại nội dung. */
+  const handleAddCourse = async (course, letter) => {
+    const code = normalizeCode(course.course_code);
+    setPendingCodes((current) => [...current, code]);
+    const score = getScoreFromLetter(letter);
+    const credits = parseInt(course.credits) || 1;
 
     try {
       await courseAPI.create({
-        course_code: newCourse.course_code,
-        course_name: newCourse.course_name,
+        course_code: course.course_code,
+        course_name: course.course_name,
         credits: credits,
         score: score,
         semester_id: parseInt(id)
       });
       notify.success('Thêm môn học thành công!');
-      setShowAddModal(false);
-      setNewCourse({ course_code: '', course_name: '', credits: '3', letter_grade: 'A' });
-      fetchSemester();
-      fetchGpaSummary();
+      Promise.all([fetchSemester(), fetchGpaSummary()]).finally(() =>
+        setPendingCodes((current) => current.filter((item) => item !== code)),
+      );
+      return true;
     } catch (error) {
       notify.error('Không thể thêm môn học');
+      setPendingCodes((current) => current.filter((item) => item !== code));
+      return false;
     }
   };
 
@@ -528,9 +512,12 @@ function SemesterDetail() {
   };
 
   const handleDeleteCourse = async (courseId, courseName) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa môn "${courseName}"?`)) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: 'Xóa môn học',
+      message: `Bạn có chắc muốn xóa môn "${courseName}"?`,
+      confirmLabel: 'Xóa môn học',
+    });
+    if (!confirmed) return;
 
     try {
       await courseAPI.delete(courseId);
@@ -555,138 +542,114 @@ function SemesterDetail() {
     retry: fetchCurriculum,
   };
 
-  const stats = [
-    {
-      label: 'GPA học kỳ',
-      value: semester?.total_credits ? <AnimatedGPA value={semester.semester_gpa || 0} /> : '—',
-    },
-    {
-      label: 'GPA tích lũy',
-      value: gpaSummary?.total_credits ? <AnimatedGPA value={gpaSummary.cumulative_gpa || 0} /> : '—',
-    },
-    {
-      label: 'Tín chỉ học kỳ',
-      value: (
-        <span className={semester?.total_credits > semester?.max_credits ? 'text-warning' : ''}>
-          {semester?.total_credits || 0}/{semester?.max_credits}
-        </span>
-      ),
-    },
-    { label: 'Số môn học', value: courses.length },
-  ];
+  const entryOptions = addOptions.filter(
+    (course) => !pendingCodes.includes(normalizeCode(course.course_code)),
+  );
+  const overLimit = semester?.total_credits > semester?.max_credits;
 
   return (
-    <div className="space-y-5 md:space-y-6">
-      <div>
+    <div>
+      <Board aria-label="Số liệu học kỳ">
         <Link
           to="/dashboard"
-          className="-ml-1 inline-flex items-center gap-1.5 rounded px-1 py-1 text-fg-muted hover:text-fg"
+          className="-ml-1 inline-flex items-center gap-1.5 px-1 py-1 text-board-muted hover:text-board-fg"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Bảng điểm
         </Link>
         <h1 className="page-title mt-2">{semester?.name}</h1>
-      </div>
 
-      {/* Số liệu học kỳ */}
-      <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
-        {stats.map((stat, index) => (
-          <div key={stat.label} className="flex flex-col justify-between bg-surface px-4 py-3">
-            <dt className="text-fg-muted">{stat.label}</dt>
-            <dd
-              className={`num mt-1 font-semibold leading-none tracking-tight ${index === 0 ? 'text-4xl' : 'text-2xl'}`}
-            >
-              {stat.value}
-            </dd>
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
+          <div>
+            <p className="text-base font-semibold text-board-muted">GPA học kỳ</p>
+            <p className="mt-2">
+              {semester?.total_credits ? (
+                <RollingNumber value={semester.semester_gpa || 0} className="text-8xl" />
+              ) : (
+                <span className="figure text-8xl text-board-muted">—</span>
+              )}
+              <span className="figure ml-2 text-3xl text-board-muted">/ 4.00</span>
+            </p>
           </div>
-        ))}
-      </dl>
+          <dl className="flex flex-wrap gap-x-10 gap-y-7">
+            <BoardStat label="GPA tích lũy">
+              {gpaSummary?.total_credits ? (
+                <RollingNumber value={gpaSummary.cumulative_gpa || 0} />
+              ) : (
+                '—'
+              )}
+            </BoardStat>
+            <BoardStat label={overLimit ? 'Vượt tín chỉ tối đa' : 'Tín chỉ học kỳ'}>
+              <span className={overLimit ? 'bg-highlight px-1 text-highlight-fg' : ''}>
+                {semester?.total_credits || 0}/{semester?.max_credits}
+              </span>
+            </BoardStat>
+            <BoardStat label="Số môn học">{courses.length}</BoardStat>
+          </dl>
+        </div>
+      </Board>
 
-      {/* Danh sách môn học */}
-      <section className="panel overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-          <h2 className="section-title mr-auto">Môn học</h2>
-          <ImproveToggle checked={showImprove} onChange={setShowImprove} count={improveCount} />
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-            <button type="button" onClick={() => setShowCatalogModal(true)} className="btn-secondary">
+      <PageBody>
+        {/* Danh sách môn học */}
+        <section data-grade-scope>
+          <div className="sheet-head">
+            <h2 className="section-title mr-auto">Môn học</h2>
+            <ImproveToggle checked={showImprove} onChange={setShowImprove} count={improveCount} />
+            <button
+              type="button"
+              onClick={() => setShowCatalogModal(true)}
+              className="btn-secondary w-full sm:w-auto"
+            >
               <Library className="h-4 w-4" />
               Chọn từ kho
             </button>
-            <button type="button" onClick={() => setShowAddModal(true)} className="btn-primary">
-              <Plus className="h-4 w-4" />
-              Thêm môn học
-            </button>
           </div>
-        </div>
 
-        {courses.length === 0 ? (
-          <div className="px-4 py-12 text-center">
-            <h3 className="text-base font-semibold">Chưa có môn học nào</h3>
-            <p className="mt-1 text-fg-muted">
-              Thêm môn đầu tiên hoặc chọn nhiều môn từ kho để xem GPA.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th scope="col" className="table-head hidden text-left sm:table-cell">Mã học phần</th>
-                  <th scope="col" className="table-head text-left">Môn học</th>
-                  <th scope="col" className="table-head hidden px-2 text-left sm:table-cell">
-                    <abbr title="Tín chỉ" className="no-underline">TC</abbr>
-                  </th>
-                  <th scope="col" className="table-head px-2 text-center">Điểm chữ</th>
-                  <th scope="col" className="table-head hidden text-right sm:table-cell">Hệ 4</th>
-                  <th scope="col" className="table-head w-px">
-                    <span className="sr-only">Thao tác</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                <AnimatePresence initial={false}>
-                  {courses.map((course) => (
-                    <CourseRow
-                      key={course.id}
-                      course={course}
-                      curriculum={curriculum}
-                      options={getOptions(course.id)}
-                      saving={savingId === course.id}
-                      onUpdate={handleUpdateCourse}
-                      onDelete={handleDeleteCourse}
-                    />
-                  ))}
-                </AnimatePresence>
-              </tbody>
-            </table>
-          </div>
-        )}
-        {curriculumError && (
-          <div className="border-t border-line p-3">
-            <CurriculumError onRetry={fetchCurriculum} />
-          </div>
-        )}
-      </section>
-
-      <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Thêm môn học">
-        <form onSubmit={handleAddCourse} className="space-y-4">
-          <CourseFields
-            value={newCourse}
-            onChange={setNewCourse}
-            curriculum={curriculum}
-            options={addOptions}
-          />
-          <ImproveToggle checked={showImprove} onChange={setShowImprove} count={improveCount} />
-          <div className="flex justify-end gap-2 pt-1">
-            <button type="button" onClick={() => setShowAddModal(false)} className="btn-secondary">
-              Hủy
-            </button>
-            <button type="submit" className="btn-primary">
-              Thêm môn học
-            </button>
-          </div>
-        </form>
-      </Modal>
+          {courses.length === 0 ? (
+            <div className="border-t border-fg py-10 text-center">
+              <h3 className="text-base font-bold">Chưa có môn học nào</h3>
+              <p className="mt-1 text-fg-muted">
+                Thêm môn đầu tiên ở dòng bên dưới hoặc chọn nhiều môn từ kho để xem GPA.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th scope="col" className="table-head hidden text-left sm:table-cell">Mã học phần</th>
+                    <th scope="col" className="table-head text-left">Môn học</th>
+                    <th scope="col" className="table-head hidden text-right sm:table-cell">
+                      <abbr title="Tín chỉ" className="no-underline">TC</abbr>
+                    </th>
+                    <th scope="col" className="table-head text-center">Điểm chữ</th>
+                    <th scope="col" className="table-head hidden text-right sm:table-cell">Hệ 4</th>
+                    <th scope="col" className="table-head w-px">
+                      <span className="sr-only">Thao tác</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  <AnimatePresence initial={false}>
+                    {courses.map((course) => (
+                      <CourseRow
+                        key={course.id}
+                        course={course}
+                        curriculum={curriculum}
+                        options={getOptions(course.id)}
+                        saving={savingId === course.id}
+                        onUpdate={handleUpdateCourse}
+                        onDelete={handleDeleteCourse}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </tbody>
+              </table>
+            </div>
+          )}
+          <EntryRow curriculum={curriculum} options={entryOptions} onAdd={handleAddCourse} />
+        </section>
+      </PageBody>
 
       <Modal
         open={showCatalogModal}
@@ -723,13 +686,13 @@ function SemesterDetail() {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex gap-4">
-                <button type="button" onClick={selectAllFiltered} className="link rounded py-1">
+                <button type="button" onClick={selectAllFiltered} className="link py-1">
                   Chọn tất cả
                 </button>
                 <button
                   type="button"
                   onClick={deselectAll}
-                  className="rounded py-1 text-fg-muted hover:text-fg"
+                  className="py-1 text-fg-muted hover:text-fg"
                 >
                   Bỏ chọn tất cả
                 </button>
@@ -778,22 +741,22 @@ function SemesterDetail() {
                 return (
                   <li key={course.id}>
                     <label
-                      className={`flex cursor-pointer items-center gap-3 rounded-md px-2 py-2.5 ${
-                        isSelected ? 'bg-accent/10' : 'hover:bg-subtle'
+                      className={`flex cursor-pointer items-center gap-3 px-2 py-2.5 ${
+                        isSelected ? 'bg-board/10' : 'hover:bg-subtle'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleCourseSelection(course.id)}
-                        className="h-4 w-4 shrink-0 accent-[rgb(var(--accent))]"
+                        className="check"
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block break-words font-medium">{course.course_name}</span>
                         <span className="num block text-xs text-fg-muted">
                           {course.course_code}
                           {course.improveGrade && (
-                            <span className="font-sans text-warning">{improveText(course)}</span>
+                            <span className="text-warning">{improveText(course)}</span>
                           )}
                         </span>
                       </span>

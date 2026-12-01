@@ -36,7 +36,7 @@ Có sẵn kho môn học theo chương trình đào tạo: chọn nhiều môn r
 ## Brand Commitments
 
 - Tên: GPA Calculator.
-- Người dùng đã chốt (2026-11-30): tối giản kiểu Linear/Notion, một màu nhấn chàm, có sáng và tối; IBM Plex Sans + IBM Plex Mono; thanh trên gọn trên desktop và 3 tab đáy trên điện thoại; chuyển động tiết chế.
+- Người dùng đã chốt (2026-12-02), thay hướng tối giản ngày 2026-11-30: "bảng đen học đường" tông navy, dải navy chứa số chính, bảng điểm tương phản cao, vàng dạ quang chỉ cho vị trí đang đứng; góc vuông, không gradient, có sáng và tối; font Archivo; thanh trên trên desktop và 4 tab đáy trên điện thoại; GPA lăn từng chữ số khi đổi; nhập điểm bằng bàn phím.
 
 ## Product Principles
 

@@ -2,25 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Token màu dạng kênh RGB để Tailwind dùng được độ trong suốt (bg-accent/10). */
+/* Token màu dạng kênh RGB để Tailwind dùng được độ trong suốt (bg-board/10). */
 @layer base {
   :root,
   .light {
     color-scheme: light;
 
-    --canvas: 248 248 250;
+    --canvas: 255 255 255;
     --surface: 255 255 255;
-    --subtle: 241 241 244;
-    --line: 228 228 233;
-    --line-strong: 208 208 216;
-    --control: 138 138 150;
-    --fg: 24 24 29;
-    --fg-muted: 90 90 102;
+    --subtle: 237 240 246;
+    --line: 198 204 218;
+    --line-strong: 124 134 156;
+    --control: 106 116 140;
+    --fg: 10 13 20;
+    --fg-muted: 72 80 100;
 
-    --accent: 79 70 229;
-    --accent-hover: 67 56 202;
-    --accent-fg: 255 255 255;
-    --accent-text: 67 56 202;
+    --board: 18 38 74;
+    --board-hover: 10 25 52;
+    --board-fg: 255 255 255;
+    --board-muted: 182 198 228;
+    --highlight: 255 225 77;
+    --highlight-fg: 10 13 20;
+    --link: 24 62 130;
+    --selection: 37 99 235;
+    --selection-fg: 255 255 255;
+
     --danger: 185 28 28;
     --success: 4 108 78;
     --warning: 133 77 14;
@@ -38,19 +44,25 @@
   .dark {
     color-scheme: dark;
 
-    --canvas: 15 16 18;
-    --surface: 22 23 26;
-    --subtle: 32 33 38;
-    --line: 41 43 49;
-    --line-strong: 60 62 71;
-    --control: 106 109 122;
-    --fg: 237 238 240;
-    --fg-muted: 160 163 174;
+    --canvas: 12 16 26;
+    --surface: 19 25 39;
+    --subtle: 28 36 54;
+    --line: 44 54 77;
+    --line-strong: 84 99 132;
+    --control: 112 128 162;
+    --fg: 238 242 250;
+    --fg-muted: 161 174 201;
 
-    --accent: 88 80 224;
-    --accent-hover: 105 98 236;
-    --accent-fg: 255 255 255;
-    --accent-text: 165 180 252;
+    --board: 27 52 98;
+    --board-hover: 38 70 126;
+    --board-fg: 255 255 255;
+    --board-muted: 188 205 238;
+    --highlight: 255 225 77;
+    --highlight-fg: 10 13 20;
+    --link: 150 189 255;
+    --selection: 37 99 235;
+    --selection-fg: 255 255 255;
+
     --danger: 248 113 113;
     --success: 52 211 153;
     --warning: 250 204 21;
@@ -71,7 +83,6 @@
 
   body {
     @apply min-h-screen bg-canvas font-sans text-sm text-fg antialiased;
-    caret-color: rgb(var(--accent-text));
   }
 
   h1,
@@ -80,12 +91,14 @@
     text-wrap: balance;
   }
 
+  /* Chữ bôi đen: xanh dương tươi, thấy rõ trên nền trắng, ô vàng và dải navy. */
   ::selection {
-    background: rgb(var(--accent) / 0.25);
+    background: rgb(var(--selection));
+    color: rgb(var(--selection-fg));
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--accent-text));
+    outline: 2px solid rgb(var(--link));
     outline-offset: 2px;
   }
 
@@ -95,34 +108,61 @@
 }
 
 @layer components {
-  .panel {
-    @apply rounded-lg border border-line bg-surface;
+  /* Dải navy: thanh trên, số chính của trang, đầu hộp thoại. */
+  .board {
+    @apply bg-board text-board-fg;
+  }
+
+  .board :focus-visible {
+    outline-color: rgb(var(--highlight));
+  }
+
+  /* Khối nội dung: chỉ một đường kẻ đậm ở trên, không bao khung. */
+  .sheet {
+    @apply border-t-2 border-fg;
+  }
+
+  .sheet-head {
+    @apply flex flex-wrap items-center gap-2 py-3;
   }
 
   .page-title {
-    @apply text-xl font-semibold tracking-tight text-fg;
+    @apply text-3xl font-extrabold leading-tight sm:text-4xl;
+    font-stretch: 75%;
   }
 
   .section-title {
-    @apply text-sm font-semibold text-fg;
+    @apply text-base font-bold text-fg;
   }
 
   .num {
-    @apply font-mono tabular-nums;
+    @apply tabular-nums;
+  }
+
+  /* Số lớn: chữ hẹp, đậm. */
+  .figure {
+    @apply font-extrabold tabular-nums leading-none;
+    font-stretch: 68%;
   }
 
   .btn-primary,
   .btn-secondary,
-  .btn-ghost {
-    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9;
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded border px-3.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9;
   }
 
   .btn-primary {
-    @apply border-transparent bg-accent text-accent-fg enabled:hover:bg-accent-hover;
+    @apply border-transparent bg-board text-board-fg enabled:hover:bg-board-hover;
   }
 
   .btn-secondary {
-    @apply border-line-strong bg-surface text-fg enabled:hover:bg-subtle;
+    @apply border-fg bg-surface text-fg enabled:hover:bg-subtle;
+  }
+
+  /* Chữ lấy màu nền trang để đủ tương phản ở cả hai theme. */
+  .btn-danger {
+    @apply border-transparent bg-danger text-canvas enabled:hover:bg-danger/90;
   }
 
   .btn-ghost {
@@ -130,52 +170,72 @@
   }
 
   .btn-icon {
-    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-subtle hover:text-fg sm:h-8 sm:w-8;
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-fg-muted transition-colors duration-150 hover:bg-subtle hover:text-fg disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:w-8;
+  }
+
+  /* Nút biểu tượng đặt trên dải navy. */
+  .btn-icon-board {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-board-muted transition-colors duration-150 hover:bg-board-hover hover:text-board-fg;
   }
 
   .link {
-    @apply font-medium text-accent-text underline-offset-4 hover:underline;
+    @apply font-semibold text-link underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
   .field-label {
-    @apply mb-1.5 block text-sm font-medium text-fg;
+    @apply mb-1.5 block text-sm font-semibold text-fg;
   }
 
-  /* text-base trên điện thoại để iOS không tự phóng to khi chạm vào ô nhập */
+  /*
+   * text-base trên điện thoại để iOS không tự phóng to khi chạm vào ô nhập.
+   * Ô đang nhập nền vàng dạ quang.
+   */
   .input-field {
-    @apply h-10 w-full rounded-md border border-control bg-surface px-3 text-base text-fg transition-colors duration-150 placeholder:text-fg-muted focus:border-accent-text focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:border-line disabled:bg-subtle disabled:text-fg-muted sm:h-9 sm:text-sm;
+    @apply h-10 w-full rounded border border-control bg-surface px-3 text-base text-fg placeholder:text-fg-muted focus:border-fg focus:bg-highlight focus:text-highlight-fg focus:outline-none focus:ring-1 focus:ring-fg focus:placeholder:text-highlight-fg/70 disabled:cursor-not-allowed disabled:border-line disabled:bg-subtle disabled:text-fg-muted sm:h-9 sm:text-sm;
+  }
+
+  /* Danh sách thả xuống không mang nền vàng của ô đang chọn. */
+  select.input-field option {
+    background: rgb(var(--surface));
+    color: rgb(var(--fg));
+  }
+
+  .check {
+    @apply h-4 w-4 shrink-0;
+    accent-color: rgb(var(--board-hover));
   }
 
   .table-head {
-    @apply border-b border-line px-3 py-2 text-xs font-medium text-fg-muted;
+    @apply border-b border-fg px-2 py-2 text-xs font-semibold text-fg-muted;
   }
 
   .table-cell {
-    @apply px-3 py-2.5 align-middle;
+    @apply px-2 py-2.5 align-middle;
   }
 
   .toast-theme {
     background: rgb(var(--surface)) !important;
     color: rgb(var(--fg)) !important;
-    border: 1px solid rgb(var(--line-strong));
-    border-radius: 8px !important;
+    border: 2px solid rgb(var(--fg));
+    border-radius: 2px !important;
     font-size: 0.875rem;
+    font-weight: 500;
   }
 
   /* Viền theo trạng thái, đặt sau .toast-theme để ghi đè */
   .toast-success {
-    border-color: rgb(var(--success) / 0.5);
+    border-color: rgb(var(--success));
   }
 
   .toast-error {
-    border-color: rgb(var(--danger) / 0.5);
+    border-color: rgb(var(--danger));
   }
 
   .toast-warning {
-    border-color: rgb(var(--warning) / 0.5);
+    border-color: rgb(var(--warning));
   }
 
   .toast-info {
-    border-color: rgb(var(--accent-text) / 0.5);
+    border-color: rgb(var(--link));
   }
 }

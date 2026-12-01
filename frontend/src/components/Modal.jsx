@@ -27,8 +27,10 @@ function Dialog({ title, onClose, size, header, footer, children }) {
     document.body.style.overflow = 'hidden';
 
     const panel = panelRef.current;
-    const field = panel.querySelector('input:not(:disabled), select:not(:disabled)');
-    (field || panel).focus({ preventScroll: true });
+    const field = panel.querySelector(
+      'input:not(:disabled), select:not(:disabled), button[role="combobox"]:not(:disabled)',
+    );
+    (panel.querySelector('[data-autofocus]') || field || panel).focus({ preventScroll: true });
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onCloseRef.current();
@@ -66,13 +68,13 @@ function Dialog({ title, onClose, size, header, footer, children }) {
         animate={{ y: 0 }}
         exit={{ y: 16 }}
         transition={{ duration: 0.2, ease: EASE_OUT }}
-        className={`flex max-h-[90dvh] w-full flex-col rounded-t-xl border border-line-strong bg-surface shadow-2xl shadow-black/30 focus:outline-none sm:rounded-xl ${SIZES[size]}`}
+        className={`flex max-h-[90dvh] w-full flex-col border-2 border-fg bg-surface shadow-2xl shadow-black/40 focus:outline-none ${SIZES[size]}`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 pl-4 pr-2.5">
-          <h2 id={titleId} className="text-base font-semibold">
+        <div className="board flex items-center justify-between gap-3 py-2.5 pl-4 pr-2.5">
+          <h2 id={titleId} className="text-lg font-extrabold [font-stretch:80%]">
             {title}
           </h2>
-          <button type="button" onClick={onClose} className="btn-icon" aria-label="Đóng">
+          <button type="button" onClick={onClose} className="btn-icon-board" aria-label="Đóng">
             <X className="h-4 w-4" />
           </button>
         </div>

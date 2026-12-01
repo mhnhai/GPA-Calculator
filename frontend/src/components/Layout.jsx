@@ -33,10 +33,10 @@ function Layout() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-line bg-surface">
-        <div className="mx-auto flex h-12 max-w-5xl items-center gap-6 px-4">
-          <Link to="/dashboard" className="flex items-center gap-2 rounded font-semibold">
-            <GraduationCap className="h-5 w-5 text-accent-text" aria-hidden="true" />
+      <header className="board sticky top-0 z-40">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4">
+          <Link to="/dashboard" className="flex items-center gap-2 rounded text-base font-extrabold [font-stretch:80%]">
+            <GraduationCap className="h-5 w-5" aria-hidden="true" />
             GPA Calculator
           </Link>
 
@@ -46,10 +46,10 @@ function Layout() {
                 key={item.path}
                 to={item.path}
                 aria-current={isActive(item.path) ? 'page' : undefined}
-                className={`rounded-md px-2.5 py-1.5 font-medium transition-colors duration-150 ${
+                className={`rounded px-2.5 py-1.5 font-semibold transition-colors duration-150 ${
                   isActive(item.path)
-                    ? 'bg-subtle text-fg'
-                    : 'text-fg-muted hover:bg-subtle hover:text-fg'
+                    ? 'bg-highlight text-highlight-fg'
+                    : 'text-board-muted hover:bg-board-hover hover:text-board-fg'
                 }`}
               >
                 {item.label}
@@ -61,7 +61,7 @@ function Layout() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="btn-icon"
+              className="btn-icon-board"
               title={themeLabel}
               aria-label={themeLabel}
             >
@@ -69,14 +69,14 @@ function Layout() {
             </button>
             <Link
               to="/profile"
-              className="hidden max-w-[14rem] truncate rounded-md px-2 py-1.5 text-fg-muted transition-colors hover:bg-subtle hover:text-fg md:block"
+              className="hidden max-w-[14rem] truncate rounded px-2 py-1.5 text-board-muted transition-colors hover:bg-board-hover hover:text-board-fg md:block"
             >
               {user?.full_name || user?.username}
             </Link>
             <button
               type="button"
               onClick={logout}
-              className="btn-icon hover:text-danger"
+              className="btn-icon-board"
               title="Đăng xuất"
               aria-label="Đăng xuất"
             >
@@ -86,14 +86,14 @@ function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 md:pb-12 md:pt-8">
+      <main className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
         <Outlet />
       </main>
 
       {/* Tab đáy trên điện thoại */}
       <nav
         aria-label="Điều hướng chính"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="board fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -102,8 +102,8 @@ function Layout() {
               key={item.path}
               to={item.path}
               aria-current={isActive(item.path) ? 'page' : undefined}
-              className={`flex h-14 flex-col items-center justify-center gap-1 text-xs font-medium ${
-                isActive(item.path) ? 'text-accent-text' : 'text-fg-muted'
+              className={`flex h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                isActive(item.path) ? 'bg-highlight text-highlight-fg' : 'text-board-muted'
               }`}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />

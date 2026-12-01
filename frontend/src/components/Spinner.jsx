@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 function Spinner({ className = 'min-h-[50vh]' }) {
   return (
     <div role="status" className={`flex items-center justify-center ${className}`}>
-      <Loader2 className="h-6 w-6 animate-spin text-accent-text" aria-hidden="true" />
+      <Loader2 className="h-6 w-6 animate-spin text-link" aria-hidden="true" />
       <span className="sr-only">Đang tải</span>
     </div>
   );

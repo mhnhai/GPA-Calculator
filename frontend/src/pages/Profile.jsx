@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../api/axios';
 import notify from '../utils/notify';
 import { Loader2 } from 'lucide-react';
+import { Board, PageBody } from '../components/Board';
 import Spinner from '../components/Spinner';
 import { getErrorMessage } from '../utils/errors';
 
@@ -94,112 +95,117 @@ function Profile() {
   ];
 
   return (
-    <div className="max-w-2xl space-y-5 md:space-y-6">
-      <h1 className="page-title">Hồ sơ</h1>
+    <div>
+      <Board>
+        <h1 className="page-title">Hồ sơ</h1>
+        <p className="mt-1 text-board-muted">{user.full_name || user.username}</p>
+      </Board>
 
-      <section className="panel">
-        <h2 className="section-title border-b border-line p-4">Thông tin cá nhân</h2>
+      <PageBody className="space-y-8">
+        <section className="sheet">
+          <h2 className="section-title py-3">Thông tin cá nhân</h2>
 
-        <dl className="divide-y divide-line border-b border-line">
-          {accountInfo.map((item) => (
-            <div key={item.label} className="flex flex-wrap justify-between gap-x-4 px-4 py-2.5">
-              <dt className="text-fg-muted">{item.label}</dt>
-              <dd className="break-words font-medium">{item.value}</dd>
+          <dl className="divide-y divide-line border-y border-line">
+            {accountInfo.map((item) => (
+              <div key={item.label} className="flex flex-wrap justify-between gap-x-4 px-2 py-2.5">
+                <dt className="text-fg-muted">{item.label}</dt>
+                <dd className="break-words font-medium">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <form onSubmit={handleSaveProfile} className="max-w-2xl space-y-4 pt-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="profile-name" className="field-label">
+                  Họ và tên
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  className="input-field"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Nguyễn Văn A"
+                  autoComplete="name"
+                />
+              </div>
+              <div>
+                <label htmlFor="profile-email" className="field-label">
+                  Email
+                </label>
+                <input
+                  id="profile-email"
+                  type="email"
+                  className="input-field"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
             </div>
-          ))}
-        </dl>
 
-        <form onSubmit={handleSaveProfile} className="space-y-4 p-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+            <button type="submit" disabled={savingProfile} className="btn-primary">
+              {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
+              Lưu thay đổi
+            </button>
+          </form>
+        </section>
+
+        <section className="sheet">
+          <h2 className="section-title py-3">Đổi mật khẩu</h2>
+
+          <form onSubmit={handleChangePassword} className="max-w-sm space-y-4">
             <div>
-              <label htmlFor="profile-name" className="field-label">
-                Họ và tên
+              <label htmlFor="old-password" className="field-label">
+                Mật khẩu cũ
               </label>
               <input
-                id="profile-name"
-                type="text"
+                id="old-password"
+                type="password"
                 className="input-field"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Nguyễn Văn A"
-                autoComplete="name"
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                placeholder="Nhập mật khẩu hiện tại"
+                autoComplete="current-password"
               />
             </div>
             <div>
-              <label htmlFor="profile-email" className="field-label">
-                Email
+              <label htmlFor="new-password" className="field-label">
+                Mật khẩu mới
               </label>
               <input
-                id="profile-email"
-                type="email"
+                id="new-password"
+                type="password"
                 className="input-field"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Ít nhất 6 ký tự"
+                autoComplete="new-password"
               />
             </div>
-          </div>
-
-          <button type="submit" disabled={savingProfile} className="btn-primary">
-            {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
-            Lưu thay đổi
-          </button>
-        </form>
-      </section>
-
-      <section className="panel">
-        <h2 className="section-title border-b border-line p-4">Đổi mật khẩu</h2>
-
-        <form onSubmit={handleChangePassword} className="max-w-sm space-y-4 p-4">
-          <div>
-            <label htmlFor="old-password" className="field-label">
-              Mật khẩu cũ
-            </label>
-            <input
-              id="old-password"
-              type="password"
-              className="input-field"
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-              placeholder="Nhập mật khẩu hiện tại"
-              autoComplete="current-password"
-            />
-          </div>
-          <div>
-            <label htmlFor="new-password" className="field-label">
-              Mật khẩu mới
-            </label>
-            <input
-              id="new-password"
-              type="password"
-              className="input-field"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Ít nhất 6 ký tự"
-              autoComplete="new-password"
-            />
-          </div>
-          <div>
-            <label htmlFor="confirm-password" className="field-label">
-              Nhập lại mật khẩu mới
-            </label>
-            <input
-              id="confirm-password"
-              type="password"
-              className="input-field"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Nhập lại mật khẩu mới"
-              autoComplete="new-password"
-            />
-          </div>
-          <button type="submit" disabled={savingPassword} className="btn-primary">
-            {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
-            Đổi mật khẩu
-          </button>
-        </form>
-      </section>
+            <div>
+              <label htmlFor="confirm-password" className="field-label">
+                Nhập lại mật khẩu mới
+              </label>
+              <input
+                id="confirm-password"
+                type="password"
+                className="input-field"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Nhập lại mật khẩu mới"
+                autoComplete="new-password"
+              />
+            </div>
+            <button type="submit" disabled={savingPassword} className="btn-primary">
+              {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
+              Đổi mật khẩu
+            </button>
+          </form>
+        </section>
+      </PageBody>
     </div>
   );
 }

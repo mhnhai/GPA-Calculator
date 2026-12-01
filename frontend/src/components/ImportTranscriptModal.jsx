@@ -32,7 +32,7 @@ function CourseStatus({ course }) {
   if (course.status === 'new') return <span className="text-success">Mới</span>;
   if (course.status === 'update') {
     return (
-      <span className="text-accent-text">
+      <span className="text-link">
         Cập nhật (điểm cũ <span className="num">{course.old_score}</span>)
       </span>
     );
@@ -46,11 +46,11 @@ function SemesterPreview({ semester, credits, selected, onToggle }) {
   const overLimit = credits > semester.max_credits;
 
   return (
-    <section className="panel overflow-hidden">
-      <label className="flex cursor-pointer items-start gap-3 border-b border-line bg-subtle px-3 py-2.5">
+    <section className="sheet">
+      <label className="flex cursor-pointer items-start gap-3 border-b border-fg bg-subtle px-3 py-2.5">
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+          className="check mt-0.5"
           checked={checkedCount === keys.length}
           ref={(node) => {
             if (node) node.indeterminate = checkedCount > 0 && checkedCount < keys.length;
@@ -80,7 +80,7 @@ function SemesterPreview({ semester, credits, selected, onToggle }) {
               <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-subtle">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+                  className="check mt-0.5"
                   checked={selected.has(key)}
                   onChange={() => onToggle([key], !selected.has(key))}
                 />
@@ -262,7 +262,7 @@ function ImportTranscriptModal({ open, onClose, semesters, onImported }) {
               type="file"
               accept="application/pdf,.pdf"
               onChange={handleFileChange}
-              className="block w-full rounded-md border border-dashed border-control p-3 text-fg-muted file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-line-strong file:bg-surface file:px-3 file:py-1.5 file:font-medium file:text-fg"
+              className="block w-full rounded border border-dashed border-control p-3 text-fg-muted file:mr-3 file:cursor-pointer file:rounded file:border file:border-solid file:border-fg file:bg-surface file:px-3 file:py-1.5 file:font-semibold file:text-fg"
             />
           </div>
         </div>
@@ -284,7 +284,7 @@ function ImportTranscriptModal({ open, onClose, semesters, onImported }) {
           </div>
 
           {preview.warnings.length > 0 && (
-            <ul className="space-y-1 rounded-md border border-warning/30 bg-warning/10 px-3 py-2.5 text-warning">
+            <ul className="space-y-1 border-l-4 border-warning bg-warning/10 px-3 py-2.5 text-warning">
               {preview.warnings.map((warning) => (
                 <li key={warning}>{warning}</li>
               ))}
@@ -308,7 +308,7 @@ function ImportTranscriptModal({ open, onClose, semesters, onImported }) {
           ))}
 
           {preview.skipped.length > 0 && (
-            <details className="panel px-3 py-2.5">
+            <details className="sheet py-2.5">
               <summary className="cursor-pointer font-medium">
                 Bỏ qua <span className="num">{preview.skipped.length}</span> dòng
               </summary>

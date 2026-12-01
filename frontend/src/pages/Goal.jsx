@@ -1,10 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, CheckCircle2, RotateCcw, Trash2, X } from 'lucide-react';
 import { goalAPI } from '../api/axios';
 import notify from '../utils/notify';
+import confirmAction from '../utils/confirm';
 import { getErrorMessage } from '../utils/errors';
 import { CLASSIFICATIONS } from '../utils/grades';
+import { Board, BoardStat, PageBody } from '../components/Board';
+import Combobox from '../components/Combobox';
 import GradeBadge from '../components/GradeBadge';
+import GradeInput from '../components/GradeInput';
+import RollingNumber from '../components/RollingNumber';
 import Spinner from '../components/Spinner';
 
 const formatGpa = (value) => (value === null ? '—' : value.toFixed(2));
@@ -35,7 +40,7 @@ function CourseList({ courses }) {
 function Shortfall({ goal }) {
   const { improvements } = goal;
   return (
-    <section className="rounded-lg border border-warning/30 bg-warning/10 p-4">
+    <section className="border-l-4 border-warning bg-warning/10 p-4">
       <h2 className="section-title flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
         Không đạt được {formatGpa(goal.target_gpa)} nếu chỉ học các môn còn lại
@@ -54,7 +59,7 @@ function Shortfall({ goal }) {
               : 'Cải thiện mọi môn D, D+ lên A vẫn chưa đủ, GPA tối đa '}
             <span className="num font-semibold">{formatGpa(goal.improved_max_gpa)}</span>.
           </p>
-          <div className="mt-3 rounded-md border border-line bg-surface px-3">
+          <div className="mt-3 border-t border-fg bg-surface px-3">
             <CourseList courses={improvements} />
           </div>
         </>
@@ -65,8 +70,10 @@ function Shortfall({ goal }) {
 
 /** Một môn còn lại: chọn điểm dự kiến, môn tự chọn có thể bỏ. */
 function CourseRow({ course, gradeOptions, disabled, onGradeChange, onRemove }) {
+  const point = gradeOptions.find((option) => option.letter === course.letter_grade)?.point;
+
   return (
-    <li className="flex items-center gap-3 px-4 py-2">
+    <li className="flex items-center gap-3 px-2 py-2">
       <div className="min-w-0 flex-1">
         <p>{course.course_name}</p>
         <p className="mt-0.5 text-xs text-fg-muted">
@@ -76,22 +83,16 @@ function CourseRow({ course, gradeOptions, disabled, onGradeChange, onRemove }) 
           {course.retake && <span className="ml-2 text-warning">Học lại</span>}
         </p>
       </div>
-      <span className="hidden sm:inline-flex">
-        <GradeBadge letter={course.letter_grade} />
+      <span className="figure hidden w-10 text-right text-xl sm:block">
+        {point === undefined ? '—' : point.toFixed(1)}
       </span>
-      <select
+      <GradeInput
         value={course.letter_grade}
-        disabled={disabled}
-        onChange={(e) => onGradeChange(course, e.target.value)}
-        aria-label={`Điểm dự kiến của ${course.course_name}`}
-        className="input-field num w-24 shrink-0"
-      >
-        {gradeOptions.map((option) => (
-          <option key={option.letter} value={option.letter}>
-            {option.letter} · {option.point.toFixed(1)}
-          </option>
-        ))}
-      </select>
+        options={gradeOptions}
+        onCommit={(letter) => onGradeChange(course, letter)}
+        ariaLabel={`Điểm dự kiến của ${course.course_name}`}
+        className="w-20 shrink-0"
+      />
       {onRemove && (
         <button
           type="button"
@@ -115,9 +116,9 @@ function ElectiveGroup({ group, defaultGrade, onRemove, ...rowProps }) {
   const needed = group.required_credits - group.earned_credits;
 
   return (
-    <div className="border-t border-line">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-subtle px-4 py-2">
-        <h3 className="font-medium">
+    <div className="border-t-2 border-fg">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-subtle px-2 py-2">
+        <h3 className="font-bold">
           {group.name}
           <span
             className={`num ml-2 text-xs font-normal ${
@@ -128,23 +129,23 @@ function ElectiveGroup({ group, defaultGrade, onRemove, ...rowProps }) {
           </span>
         </h3>
         {options.length > 0 && (
-          <select
-            value=""
-            disabled={disabled}
-            onChange={(e) => {
-              const course = options.find((item) => item.course_code === e.target.value);
-              if (course) onGradeChange(course, defaultGrade);
-            }}
-            aria-label={`Thêm môn tự chọn vào nhóm ${group.name}`}
-            className="input-field w-full sm:w-72"
-          >
-            <option value="">Thêm môn tự chọn…</option>
-            {options.map((course) => (
-              <option key={course.course_code} value={course.course_code}>
-                {course.course_code} - {course.course_name} ({course.credits} TC)
-              </option>
-            ))}
-          </select>
+          <div className="w-full sm:w-72">
+            <Combobox
+              id={`elective-${group.name}`}
+              ariaLabel={`Thêm môn tự chọn vào nhóm ${group.name}`}
+              options={options}
+              value=""
+              disabled={disabled}
+              onSelect={(course) => onGradeChange(course, defaultGrade)}
+              getKey={(course) => course.course_code}
+              getLabel={(course) => course.course_name}
+              getDescription={(course) => `${course.course_code} · ${course.credits} tín chỉ`}
+              getSearchText={(course) => `${course.course_code} ${course.course_name}`}
+              placeholder="Thêm môn tự chọn…"
+              emptyMessage="Không tìm thấy môn phù hợp"
+              floating
+            />
+          </div>
         )}
       </div>
       {selected.length > 0 && (
@@ -163,15 +164,24 @@ function RemainingCourses({ goal, onRemove, ...handlers }) {
   const rowProps = { gradeOptions: goal.grade_options, ...handlers };
 
   return (
-    <section className="panel overflow-hidden">
-      <div className="p-4">
-        <h2 className="section-title">Môn học còn lại</h2>
-        <p className="mt-0.5 text-xs text-fg-muted">
-          Đổi điểm dự kiến của từng môn để xem GPA tốt nghiệp thay đổi.
-        </p>
+    <section data-grade-scope>
+      {/* Bám dưới thanh trên để thấy GPA đổi khi đang chọn điểm ở cuối danh sách. */}
+      <div className="sheet sticky top-14 z-30 flex items-end justify-between gap-3 border-b border-b-fg bg-canvas py-3">
+        <div>
+          <h2 className="section-title">Môn học còn lại</h2>
+          <p className="mt-0.5 text-xs text-fg-muted">
+            Đổi điểm dự kiến của từng môn để xem GPA tốt nghiệp thay đổi.
+          </p>
+        </div>
+        {goal.projected_gpa !== null && (
+          <p className="shrink-0 pb-4 text-right">
+            <span className="mr-2 text-xs text-fg-muted">Dự kiến</span>
+            <RollingNumber value={goal.projected_gpa} className="text-4xl" />
+          </p>
+        )}
       </div>
       {courses.length === 0 && groups.length === 0 ? (
-        <p className="border-t border-line px-4 py-10 text-center text-fg-muted">
+        <p className="py-10 text-center text-fg-muted">
           {goal.default_total_credits === null
             ? 'Tài khoản chưa gắn ngành nên chưa có danh sách môn trong chương trình đào tạo.'
             : 'Bạn đã học hết các môn trong chương trình đào tạo.'}
@@ -179,7 +189,7 @@ function RemainingCourses({ goal, onRemove, ...handlers }) {
       ) : (
         <>
           {courses.length > 0 && (
-            <ul className="divide-y divide-line border-t border-line">
+            <ul className="divide-y divide-line">
               {courses.map((course) => (
                 <CourseRow key={course.course_code} course={course} {...rowProps} />
               ))}
@@ -200,33 +210,37 @@ function RemainingCourses({ goal, onRemove, ...handlers }) {
   );
 }
 
-/** Kết quả chính: GPA tốt nghiệp dự kiến theo điểm đang chọn. */
+/** Kết quả chính trên dải navy: GPA tốt nghiệp dự kiến theo điểm đang chọn. */
 function Projection({ goal }) {
   const { projected_gpa: projected, projected_achieved: achieved } = goal;
   const unlisted = (goal.remaining_credits ?? 0) - goal.planned_credits;
   const Icon = achieved ? CheckCircle2 : AlertTriangle;
 
   return (
-    <div aria-live="polite">
-      <p className="font-medium text-fg-muted">GPA tốt nghiệp dự kiến</p>
-      <p className="mt-1">
-        <span className="num text-4xl font-semibold leading-none">{formatGpa(projected)}</span>
-        <span className="num ml-2 text-lg text-fg-muted">/ 4.00</span>
+    <div>
+      <p className="text-base font-semibold text-board-muted">GPA tốt nghiệp dự kiến</p>
+      <p className="mt-2">
+        {projected === null ? (
+          <span className="figure text-8xl text-board-muted">—</span>
+        ) : (
+          <RollingNumber value={projected} className="text-8xl" />
+        )}
+        <span className="figure ml-2 text-3xl text-board-muted">/ 4.00</span>
       </p>
       {achieved !== null && (
-        <p className={`mt-2 flex items-center gap-2 ${achieved ? 'text-success' : 'text-warning'}`}>
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <p className="mt-7 flex items-center gap-2 text-base font-bold">
+          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
           {achieved ? 'Đạt' : 'Chưa đạt'} mục tiêu {formatGpa(goal.target_gpa)}
         </p>
       )}
       {goal.status === 'no_target' && (
-        <p className="mt-2 text-fg-muted">Lưu mục tiêu để so sánh.</p>
+        <p className="mt-7 text-board-muted">Lưu mục tiêu để so sánh.</p>
       )}
       {goal.status === 'missing_total' && (
-        <p className="mt-2 text-warning">Nhập tổng tín chỉ tính GPA rồi lưu.</p>
+        <p className="mt-7 font-bold">Nhập tổng tín chỉ tính GPA rồi lưu.</p>
       )}
       {unlisted > 0 && (
-        <p className="mt-1 text-xs text-fg-muted">
+        <p className="mt-1 text-xs text-board-muted">
           Tính trên các môn đang chọn, còn {unlisted} tín chỉ chưa chọn môn.
         </p>
       )}
@@ -239,6 +253,8 @@ function Goal() {
   const [form, setForm] = useState({ target: '', total: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Theo dõi các lượt lưu điểm chồng nhau khi gõ nhanh.
+  const gradeSaves = useRef({ latest: 0, pending: 0, overlapped: false });
 
   const fetchGoal = async ({ syncForm = false } = {}) => {
     try {
@@ -262,14 +278,22 @@ function Goal() {
   };
 
   const handleGradeChange = async (course, letter) => {
-    setSaving(true);
+    const saves = gradeSaves.current;
+    const request = ++saves.latest;
+    if (saves.pending > 0) saves.overlapped = true;
+    saves.pending += 1;
     try {
       const response = await goalAPI.saveCourse(course.course_code, letter);
-      setGoal(response.data);
+      if (request === saves.latest) setGoal(response.data);
     } catch (error) {
       notify.error(getErrorMessage(error, 'Không thể lưu điểm dự kiến'));
     } finally {
-      setSaving(false);
+      saves.pending -= 1;
+      // Các lượt chồng nhau có thể trả kết quả thiếu: tải lại một lần khi đã lưu xong.
+      if (saves.pending === 0 && saves.overlapped) {
+        saves.overlapped = false;
+        await fetchGoal();
+      }
     }
   };
 
@@ -315,7 +339,12 @@ function Goal() {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('Bạn có chắc muốn xóa mục tiêu GPA đã lưu?')) return;
+    const confirmed = await confirmAction({
+      title: 'Xóa mục tiêu',
+      message: 'Bạn có chắc muốn xóa mục tiêu GPA đã lưu?',
+      confirmLabel: 'Xóa mục tiêu',
+    });
+    if (!confirmed) return;
     try {
       await goalAPI.delete();
       notify.success('Xóa mục tiêu thành công!');
@@ -331,30 +360,45 @@ function Goal() {
 
   if (!goal) {
     return (
-      <div className="panel px-4 py-12 text-center">
-        <h1 className="text-base font-semibold">Không tải được mục tiêu GPA</h1>
-        <p className="mt-1 text-fg-muted">Kiểm tra kết nối mạng rồi thử lại.</p>
-        <button type="button" onClick={handleRetry} className="btn-secondary mt-4">
-          <RotateCcw className="h-4 w-4" />
-          Thử lại
-        </button>
-      </div>
+      <PageBody>
+        <div className="sheet py-12 text-center">
+          <h1 className="text-base font-bold">Không tải được mục tiêu GPA</h1>
+          <p className="mt-1 text-fg-muted">Kiểm tra kết nối mạng rồi thử lại.</p>
+          <button type="button" onClick={handleRetry} className="btn-secondary mt-4">
+            <RotateCcw className="h-4 w-4" />
+            Thử lại
+          </button>
+        </div>
+      </PageBody>
     );
   }
 
   const showShortfall = goal.status === 'unreachable' || goal.achieved === false;
 
   return (
-    <div className="space-y-5 md:space-y-6">
-      <div>
+    <div>
+      <Board>
         <h1 className="page-title">Mục tiêu tốt nghiệp</h1>
-        <p className="mt-1 text-fg-muted">
+        <p className="mt-1 text-board-muted">
           Đặt GPA mong muốn và thử điểm cho từng môn còn lại.
         </p>
-      </div>
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <Projection goal={goal} />
+          <dl className="flex gap-8 sm:gap-10">
+            <BoardStat label="GPA hiện tại">{formatGpa(goal.current_gpa)}</BoardStat>
+            <BoardStat label="Đã tích lũy">{goal.earned_credits}</BoardStat>
+            <BoardStat label="Còn lại">{goal.remaining_credits ?? '—'}</BoardStat>
+          </dl>
+        </div>
+        <p className="mt-6 text-xs text-board-muted">
+          Trang này chỉ tính lần điểm cao nhất của mỗi môn, bỏ môn F và học phần điều kiện, nên
+          GPA hiện tại có thể khác trang Bảng điểm.
+        </p>
+      </Board>
 
-      <section className="panel">
-        <form onSubmit={handleSave} noValidate className="space-y-4 p-4">
+      <PageBody className="space-y-8">
+        <section className="sheet">
+        <form onSubmit={handleSave} noValidate className="space-y-4 py-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="goal-target" className="field-label">
@@ -381,10 +425,10 @@ function Goal() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setForm({ ...form, target: String(item.min) })}
-                      className={`btn-secondary ${selected ? 'border-accent-text bg-accent/10' : ''}`}
+                      className={`btn-secondary ${selected ? '!bg-board !text-board-fg' : ''}`}
                     >
                       {item.label}
-                      <span className="num text-fg-muted">{item.min.toFixed(1)}</span>
+                      <span className="num opacity-70">{item.min.toFixed(1)}</span>
                     </button>
                   );
                 })}
@@ -427,37 +471,17 @@ function Goal() {
           </div>
         </form>
 
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-line p-4">
-          <Projection goal={goal} />
-          <dl className="flex gap-6 sm:gap-8">
-            <div>
-              <dt className="text-fg-muted">GPA hiện tại</dt>
-              <dd className="num mt-1 text-2xl font-semibold">{formatGpa(goal.current_gpa)}</dd>
-            </div>
-            <div>
-              <dt className="text-fg-muted">Đã tích lũy</dt>
-              <dd className="num mt-1 text-2xl font-semibold">{goal.earned_credits}</dd>
-            </div>
-            <div>
-              <dt className="text-fg-muted">Còn lại</dt>
-              <dd className="num mt-1 text-2xl font-semibold">{goal.remaining_credits ?? '—'}</dd>
-            </div>
-          </dl>
-        </div>
-        <p className="border-t border-line px-4 py-2.5 text-xs text-fg-muted">
-          Trang này chỉ tính lần điểm cao nhất của mỗi môn, bỏ môn F và học phần điều kiện, nên
-          GPA hiện tại có thể khác trang Bảng điểm.
-        </p>
-      </section>
+        </section>
 
-      {showShortfall && <Shortfall goal={goal} />}
+        {showShortfall && <Shortfall goal={goal} />}
 
-      <RemainingCourses
-        goal={goal}
-        disabled={saving}
-        onGradeChange={handleGradeChange}
-        onRemove={handleRemoveCourse}
-      />
+        <RemainingCourses
+          goal={goal}
+          disabled={saving}
+          onGradeChange={handleGradeChange}
+          onRemove={handleRemoveCourse}
+        />
+      </PageBody>
     </div>
   );
 }

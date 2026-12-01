@@ -157,7 +157,12 @@ export const noteAPI = {
 
 ```jsx
 const handleDeleteNote = async (noteId) => {
-  if (!window.confirm('Bạn có chắc muốn xóa ghi chú này?')) return;
+  const confirmed = await confirmAction({
+    title: 'Xóa ghi chú',
+    message: 'Bạn có chắc muốn xóa ghi chú này?',
+    confirmLabel: 'Xóa ghi chú',
+  });
+  if (!confirmed) return;
   try {
     await noteAPI.delete(noteId);
     notify.success('Xóa ghi chú thành công!');
@@ -172,7 +177,7 @@ const handleDeleteNote = async (noteId) => {
 - **Sau tạo / sửa / xóa, gọi lại mọi `fetch*` bị ảnh hưởng** (ví dụ đổi môn học thì gọi cả `fetchSemester` và `fetchGpaSummary`).
 - Có trạng thái đang tải.
 - Trang mới: thêm route trong `App.jsx` (trang cần đăng nhập đặt trong route `/` dùng `Layout`); cần menu thì thêm vào `navItems` trong `Layout.jsx`.
-- Dùng class chung `panel`, `btn-primary`, `input-field` và component `Modal` (xem skill `gpa-ui`); kiểm tra cả theme sáng và tối.
+- Dùng class chung `sheet`, `btn-primary`, `input-field` và component `Modal` (xem skill `gpa-ui`); kiểm tra cả theme sáng và tối.
 - Đổi quy đổi điểm thì sửa đủ 4 nơi ghi trong `CLAUDE.md`.
 
 ## 5. Kiểm tra trước khi báo xong

@@ -5,6 +5,7 @@ import { cohortAPI, majorAPI } from '../api/axios';
 import notify from '../utils/notify';
 import { Loader2 } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
+import Dropdown from '../components/Dropdown';
 import { getErrorMessage } from '../utils/errors';
 
 function Required() {
@@ -73,11 +74,13 @@ function Register() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === 'cohort_id') {
-      setFormData({ ...formData, cohort_id: value, major_id: '' });
-      return;
-    }
     setFormData({ ...formData, [name]: value });
+  };
+
+  /** Đổi khóa thì chọn lại ngành. */
+  const handleCohortChange = (cohortId) => {
+    if (cohortId === formData.cohort_id) return;
+    setFormData({ ...formData, cohort_id: cohortId, major_id: '' });
   };
 
   const handleSubmit = async (e) => {
@@ -127,7 +130,7 @@ function Register() {
       title="Tạo tài khoản"
       description={
         <>
-          Các mục có dấu <span className="text-danger">*</span> là bắt buộc.
+          Các mục có dấu <span className="font-bold text-board-fg">*</span> là bắt buộc.
         </>
       }
       footer={
@@ -194,56 +197,46 @@ function Register() {
           <label htmlFor="register-cohort" className="field-label">
             Khóa học<Required />
           </label>
-          <select
+          <Dropdown
             id="register-cohort"
-            name="cohort_id"
             value={formData.cohort_id}
-            onChange={handleChange}
-            className="input-field"
+            options={cohorts.map((cohort) => ({
+              value: String(cohort.id),
+              label: cohort.code,
+              description: cohort.name,
+            }))}
+            onChange={handleCohortChange}
+            placeholder={cohortsLoading ? 'Đang tải...' : 'Chọn khóa học'}
             disabled={cohortsLoading}
-            required
-          >
-            <option value="">
-              {cohortsLoading ? 'Đang tải...' : 'Chọn khóa học'}
-            </option>
-            {cohorts.map((cohort) => (
-              <option key={cohort.id} value={cohort.id}>
-                {cohort.code}
-                {cohort.name ? ` - ${cohort.name}` : ''}
-              </option>
-            ))}
-          </select>
+            aria-required="true"
+          />
         </div>
 
         <div>
           <label htmlFor="register-major" className="field-label">
             Ngành học<Required />
           </label>
-          <select
+          <Dropdown
             id="register-major"
-            name="major_id"
             value={formData.major_id}
-            onChange={handleChange}
-            className="input-field"
-            disabled={!formData.cohort_id || majorsLoading}
-            required
-          >
-            <option value="">
-              {!formData.cohort_id
+            options={majors.map((major) => ({
+              value: String(major.id),
+              label: major.name,
+              description: major.code,
+            }))}
+            onChange={(majorId) => setFormData({ ...formData, major_id: majorId })}
+            placeholder={
+              !formData.cohort_id
                 ? 'Chọn khóa học trước'
                 : majorsLoading
                   ? 'Đang tải ngành...'
                   : majors.length === 0
                     ? 'Khóa này chưa có ngành'
-                    : 'Chọn ngành học'}
-            </option>
-            {majors.map((major) => (
-              <option key={major.id} value={major.id}>
-                {major.name}
-                {major.code ? ` (${major.code})` : ''}
-              </option>
-            ))}
-          </select>
+                    : 'Chọn ngành học'
+            }
+            disabled={!formData.cohort_id || majorsLoading}
+            aria-required="true"
+          />
         </div>
 
         <div>

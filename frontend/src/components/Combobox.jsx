@@ -2,31 +2,16 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { matchesSearch } from '../utils/search';
+import {
+  FLOATING_CLASS,
+  LIST_CLASS,
+  OPTION_DESCRIPTION_CLASS,
+  OPTION_LABEL_CLASS,
+  getFloatingStyle,
+  optionClass,
+} from '../utils/floatingList';
 
-const LIST_MAX_HEIGHT = 288;
 const LIST_MIN_WIDTH = 288;
-const GAP = 4;
-const EDGE = 8;
-
-/** Vị trí danh sách nổi: dưới ô nhập, hoặc lật lên trên khi phía dưới thiếu chỗ. */
-const getFloatingStyle = (input) => {
-  const rect = input.getBoundingClientRect();
-  const viewportWidth = document.documentElement.clientWidth;
-  const width = Math.min(Math.max(rect.width, LIST_MIN_WIDTH), viewportWidth - EDGE * 2);
-  const left = Math.max(EDGE, Math.min(rect.left, viewportWidth - width - EDGE));
-  const below = window.innerHeight - rect.bottom - GAP - EDGE;
-  const above = rect.top - GAP - EDGE;
-  const openUp = below < LIST_MAX_HEIGHT && above > below;
-
-  return {
-    left,
-    width,
-    maxHeight: Math.min(LIST_MAX_HEIGHT, openUp ? above : below),
-    ...(openUp
-      ? { bottom: window.innerHeight - rect.top + GAP }
-      : { top: rect.bottom + GAP }),
-  };
-};
 
 /**
  * Ô chọn có tìm kiếm. Chỉ nhận giá trị trong danh sách: chữ gõ vào chỉ để lọc,
@@ -52,6 +37,9 @@ function Combobox({
   inputClassName = '',
   ariaLabel,
   floating = false,
+  selectOnTab = false,
+  disabled = false,
+  onAfterSelect,
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(null); // null: chưa gõ, hiện toàn bộ danh sách
@@ -90,7 +78,9 @@ function Combobox({
     if (isDisabled(option)) return;
     onSelect(option);
     closeList();
-    requestAnimationFrame(() => inputRef.current?.select());
+    requestAnimationFrame(() =>
+      onAfterSelect ? onAfterSelect() : inputRef.current?.select(),
+    );
   };
 
   useEffect(() => {
@@ -100,7 +90,7 @@ function Combobox({
   // Danh sách nổi bám theo ô nhập khi cuộn hoặc đổi kích thước cửa sổ.
   useLayoutEffect(() => {
     if (!open || !floating) return undefined;
-    const update = () => setFloatingStyle(getFloatingStyle(inputRef.current));
+    const update = () => setFloatingStyle(getFloatingStyle(inputRef.current, LIST_MIN_WIDTH));
     update();
     window.addEventListener('scroll', update, true);
     window.addEventListener('resize', update);
@@ -137,6 +127,10 @@ function Combobox({
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
       if (filtered[activeIndex]) choose(filtered[activeIndex]);
+    } else if (e.key === 'Tab' && selectOnTab && open && query && !e.shiftKey) {
+      // Đã gõ để lọc rồi Tab đi: nhận mục đang trỏ, focus chuyển tiếp như thường.
+      const option = filtered[activeIndex];
+      if (option && !isDisabled(option)) onSelect(option);
     } else if (e.key === 'Escape' && open) {
       // Chỉ đóng danh sách, không đóng hộp thoại chứa nó.
       e.preventDefault();
@@ -154,9 +148,7 @@ function Combobox({
       style={floating ? floatingStyle ?? undefined : undefined}
       // Giữ focus ở ô nhập khi bấm hoặc cuộn danh sách.
       onMouseDown={(e) => e.preventDefault()}
-      className={`overflow-y-auto rounded-md border border-line-strong bg-surface p-1 ${
-        floating ? 'fixed z-50 text-left shadow-lg' : 'mt-1 max-h-56'
-      }`}
+      className={`${LIST_CLASS} ${floating ? FLOATING_CLASS : 'mt-1 max-h-56'}`}
     >
       {open && loading && <li className="px-2 py-2 text-fg-muted">Đang tải...</li>}
       {open && !loading && filtered.length === 0 && (
@@ -175,13 +167,11 @@ function Combobox({
               aria-disabled={disabled || undefined}
               onClick={() => choose(option)}
               onMouseMove={() => !disabled && setActiveIndex(index)}
-              className={`rounded px-2 py-2 ${
-                disabled ? 'cursor-not-allowed text-fg-muted' : 'cursor-pointer'
-              } ${index === activeIndex ? 'bg-subtle' : ''}`}
+              className={optionClass({ active: index === activeIndex, disabled })}
             >
-              <span className="block break-words font-medium">{getLabel(option)}</span>
+              <span className={OPTION_LABEL_CLASS}>{getLabel(option)}</span>
               {getDescription && (
-                <span className="block text-xs text-fg-muted">
+                <span className={OPTION_DESCRIPTION_CLASS}>
                   {getDescription(option)}
                   {disabled && disabledHint && ` · ${disabledHint}`}
                 </span>
@@ -201,6 +191,7 @@ function Combobox({
           aria-label={ariaLabel}
           type="text"
           role="combobox"
+          disabled={disabled}
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
