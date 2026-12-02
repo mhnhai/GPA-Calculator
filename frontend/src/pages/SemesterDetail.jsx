@@ -44,8 +44,8 @@ const getLetterFromScore = (score) => {
 
 const courseSearchText = (course) => `${course.course_code} ${course.course_name}`;
 
-// Điểm hệ 4 cao nhất còn được học cải thiện (D+, D) hoặc phải học lại (F).
-const IMPROVABLE_MAX_POINT = 1.5;
+// Điểm hệ 4 cao nhất còn được học cải thiện (B+ đến D) hoặc phải học lại (F).
+const IMPROVABLE_MAX_POINT = 3.5;
 
 const normalizeCode = (code) => code.replace(/\s+/g, '').toUpperCase();
 
@@ -63,7 +63,7 @@ const getBestAttempts = (courses) => {
 
 /**
  * Môn được phép chọn: chưa học ở học kỳ nào. Khi bật học cải thiện thì thêm các môn
- * điểm D+, D, F đã học ở học kỳ khác, kể cả môn không có trong chương trình đào tạo.
+ * điểm từ B+ đến F đã học ở học kỳ khác, kể cả môn không có trong chương trình đào tạo.
  */
 const getAvailableCourses = ({ catalog, best, semesterCodes, showImprove }) => {
   const isImprovable = (attempt) => attempt.grade_point <= IMPROVABLE_MAX_POINT;

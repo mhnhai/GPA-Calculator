@@ -38,7 +38,6 @@ function CourseList({ courses }) {
 
 /** Khi không đạt được mục tiêu: GPA tối đa và các môn nên cải thiện. */
 function Shortfall({ goal }) {
-  const { improvements } = goal;
   return (
     <section className="border-l-4 border-warning bg-warning/10 p-4">
       <h2 className="section-title flex items-center gap-2">
@@ -49,21 +48,13 @@ function Shortfall({ goal }) {
         {goal.status === 'unreachable' ? 'GPA tối đa khi mọi môn còn lại đạt A: ' : 'GPA hiện có: '}
         <span className="num font-semibold">{formatGpa(goal.max_gpa)}</span>
       </p>
-      {improvements.length === 0 ? (
-        <p className="mt-1 text-fg-muted">Không có môn D hoặc D+ nào để cải thiện.</p>
-      ) : (
-        <>
-          <p className="mt-1">
-            {goal.improvement_enough
-              ? 'Học cải thiện các môn sau lên A thì đạt được mục tiêu, GPA tối đa '
-              : 'Cải thiện mọi môn D, D+ lên A vẫn chưa đủ, GPA tối đa '}
-            <span className="num font-semibold">{formatGpa(goal.improved_max_gpa)}</span>.
-          </p>
-          <div className="mt-3 border-t border-fg bg-surface px-3">
-            <CourseList courses={improvements} />
-          </div>
-        </>
-      )}
+      <p className="mt-1">
+        Học cải thiện các môn sau lên A thì đạt được mục tiêu, GPA tối đa{' '}
+        <span className="num font-semibold">{formatGpa(goal.improved_max_gpa)}</span>.
+      </p>
+      <div className="mt-3 border-t border-fg bg-surface px-3">
+        <CourseList courses={goal.improvements} />
+      </div>
     </section>
   );
 }
@@ -391,8 +382,7 @@ function Goal() {
           </dl>
         </div>
         <p className="mt-6 text-xs text-board-muted">
-          Trang này chỉ tính lần điểm cao nhất của mỗi môn, bỏ môn F và học phần điều kiện, nên
-          GPA hiện tại có thể khác trang Bảng điểm.
+          Chỉ tính lần điểm cao nhất của mỗi môn, bỏ môn F và học phần điều kiện.
         </p>
       </Board>
 
