@@ -90,7 +90,10 @@ function Combobox({
   // Danh sách nổi bám theo ô nhập khi cuộn hoặc đổi kích thước cửa sổ.
   useLayoutEffect(() => {
     if (!open || !floating) return undefined;
-    const update = () => setFloatingStyle(getFloatingStyle(inputRef.current, LIST_MIN_WIDTH));
+    const update = (e) => {
+      if (e?.target && listRef.current?.contains(e.target)) return;
+      setFloatingStyle(getFloatingStyle(inputRef.current, LIST_MIN_WIDTH));
+    };
     update();
     window.addEventListener('scroll', update, true);
     window.addEventListener('resize', update);

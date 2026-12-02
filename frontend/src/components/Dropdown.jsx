@@ -34,6 +34,7 @@ function Dropdown({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [floatingStyle, setFloatingStyle] = useState(null);
   const buttonRef = useRef(null);
+  const listRef = useRef(null);
   const listId = useId();
   const optionId = (index) => `${listId}-${index}`;
   const selectedIndex = options.findIndex((option) => option.value === value);
@@ -51,8 +52,15 @@ function Dropdown({
 
   // Danh sách nổi bám theo nút khi cuộn hoặc đổi kích thước cửa sổ.
   useLayoutEffect(() => {
-    if (!open) return undefined;
-    const update = () => setFloatingStyle(getFloatingStyle(buttonRef.current, minListWidth));
+    if (!open) {
+      setFloatingStyle(null);
+      return undefined;
+    }
+    // Cuộn chính danh sách không được tính lại vị trí (và không kéo về mục đang chọn).
+    const update = (e) => {
+      if (e?.target && listRef.current?.contains(e.target)) return;
+      setFloatingStyle(getFloatingStyle(buttonRef.current, minListWidth));
+    };
     update();
     window.addEventListener('scroll', update, true);
     window.addEventListener('resize', update);
@@ -62,11 +70,19 @@ function Dropdown({
     };
   }, [open, minListWidth]);
 
+  // Chỉ cuộn trong danh sách (không cuộn trang), và chỉ khi mở xong hoặc đổi mục đang trỏ.
+  const positioned = floatingStyle !== null;
   useEffect(() => {
-    if (open && activeIndex >= 0) {
-      document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' });
+    const list = listRef.current;
+    const item = open && positioned && activeIndex >= 0
+      ? document.getElementById(optionId(activeIndex))
+      : null;
+    if (!list || !item) return;
+    if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
     }
-  }, [open, activeIndex, floatingStyle]);
+  }, [open, activeIndex, positioned]);
 
   const handleKeyDown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -142,6 +158,7 @@ function Dropdown({
       {/* Đưa ra body để không bị bảng hay hộp thoại cắt */}
       {createPortal(
         <ul
+          ref={listRef}
           id={listId}
           role="listbox"
           hidden={!open}
