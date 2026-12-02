@@ -8,7 +8,12 @@ So sánh bằng số nguyên để tránh sai số float:
 
 from typing import Optional
 
-from app.utils.gpa import calculate_gpa, convert_score_to_letter_and_gpa
+from app.utils.gpa import (
+    best_attempts,
+    calculate_gpa,
+    convert_score_to_letter_and_gpa,
+    normalize_code,
+)
 
 
 def _grade_scale() -> list:
@@ -27,25 +32,8 @@ MAX_HALF = GRADE_SCALE[0][1]
 PASSING_GRADES = [(letter, half) for letter, half in GRADE_SCALE if half > 0]
 # Điểm dự kiến khi chưa đặt mục tiêu.
 FALLBACK_GRADE = GRADE_SCALE[2][0]
-# Chỉ gợi ý cải thiện môn đã đạt có điểm từ D+ trở xuống.
-IMPROVABLE_MAX_HALF = GRADE_SCALE[5][1]
-
-
-def normalize_code(code: str) -> str:
-    return "".join(code.split()).upper()
-
-
-def best_attempts(courses: list, conditional_codes: set) -> list:
-    """Bỏ học phần điều kiện; môn trùng mã chỉ giữ lần điểm cao nhất."""
-    best = {}
-    for course in courses:
-        code = normalize_code(course.course_code)
-        if code in conditional_codes:
-            continue
-        current = best.get(code)
-        if current is None or course.grade_point > current.grade_point:
-            best[code] = course
-    return list(best.values())
+# Chỉ gợi ý cải thiện môn đã đạt có điểm từ B+ trở xuống.
+IMPROVABLE_MAX_HALF = GRADE_SCALE[1][1]
 
 
 def _floor_gpa(half_total: int, credits: int) -> float:
@@ -64,7 +52,7 @@ def _default_grade(gap: Optional[int], remaining: int) -> str:
 
 
 def _suggest_improvements(passed: list, deficit_half: int) -> list:
-    """Chọn môn D/D+ cải thiện lên A, ưu tiên mức tăng lớn, đến khi đủ."""
+    """Chọn môn từ B+ trở xuống cải thiện lên A, ưu tiên mức tăng lớn, đến khi đủ."""
     candidates = []
     for course in passed:
         half = round(course.grade_point * 2)
@@ -187,7 +175,6 @@ def analyze_goal(
         "max_gpa": None,
         "improvements": [],
         "improved_max_gpa": None,
-        "improvement_enough": None,
     }
 
     # Phần còn thiếu, đơn vị: tín chỉ × nửa điểm × 100.
@@ -259,10 +246,8 @@ def analyze_goal(
         chosen = _suggest_improvements(passed, deficit)
         improved = sum(gain for gain, _ in chosen)
         result["improvements"] = [_course_info(c) for _, c in chosen]
-        if chosen:
-            result["improved_max_gpa"] = _floor_gpa(
-                max_total + improved, graduation_credits
-            )
-        result["improvement_enough"] = improved >= deficit
+        result["improved_max_gpa"] = _floor_gpa(
+            max_total + improved, graduation_credits
+        )
 
     return result

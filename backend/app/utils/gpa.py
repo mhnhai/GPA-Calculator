@@ -47,3 +47,31 @@ def calculate_gpa(courses: list) -> tuple[float, int]:
 
     gpa = total_weighted / total_credits
     return (round(gpa, 2), total_credits)
+
+
+def normalize_code(code: str) -> str:
+    return "".join(code.split()).upper()
+
+
+def best_attempts(courses: list, conditional_codes: set) -> list:
+    """Bỏ học phần điều kiện; môn trùng mã chỉ giữ lần điểm cao nhất."""
+    best = {}
+    for course in courses:
+        code = normalize_code(course.course_code)
+        if code in conditional_codes:
+            continue
+        current = best.get(code)
+        if current is None or course.grade_point > current.grade_point:
+            best[code] = course
+    return list(best.values())
+
+
+def calculate_cumulative_gpa(
+    courses: list, conditional_codes: set
+) -> tuple[float, int]:
+    """
+    GPA và tín chỉ tích lũy: mỗi môn chỉ lấy lần điểm cao nhất, bỏ môn F
+    (không tích lũy, không tính GPA) và học phần điều kiện.
+    """
+    attempts = best_attempts(courses, conditional_codes)
+    return calculate_gpa([c for c in attempts if c.grade_point > 0])

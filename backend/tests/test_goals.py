@@ -279,19 +279,32 @@ def test_unreachable_with_improvements():
     courses = [
         _course("AA001", 3, 4.0),  # D, tăng được 9 điểm
         _course("BB002", 2, 5.0),  # D+, tăng được 5 điểm
-        _course("CC003", 3, 6.0),  # C, không gợi ý
+        _course("CC003", 3, 6.0),  # C, tăng được 6 điểm
     ]
     # Tối đa: (3 + 3 + 6 + 4 × 4) / 12 = 2.33
     result = analyze_goal(courses, set(), 3.0, 12)
     assert result["status"] == "unreachable"
     assert result["max_gpa"] == 2.33
     assert [c["course_code"] for c in result["improvements"]] == ["AA001"]
-    assert result["improvement_enough"] is True
     assert result["improved_max_gpa"] == 3.08
 
     result = analyze_goal(courses, set(), 3.9, 12)
-    assert len(result["improvements"]) == 2
-    assert result["improvement_enough"] is False
+    assert [c["course_code"] for c in result["improvements"]] == [
+        "AA001",
+        "CC003",
+        "BB002",
+    ]
+    assert result["improved_max_gpa"] == 4.0
+
+
+def test_improvements_include_b_plus_but_not_a():
+    courses = [
+        _course("AA001", 3, 9.0),  # A, không gợi ý
+        _course("BB002", 3, 8.0),  # B+
+    ]
+    result = analyze_goal(courses, set(), 4.0, 6)
+    assert [c["course_code"] for c in result["improvements"]] == ["BB002"]
+    assert result["improved_max_gpa"] == 4.0
 
 
 @pytest.mark.parametrize("target,achieved", [(3.5, True), (3.6, False)])

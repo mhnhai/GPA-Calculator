@@ -2,8 +2,8 @@ from typing import Optional
 
 from sqlalchemy.orm import Session, joinedload
 
+from app.crud.catalog import get_conditional_codes
 from app.crud.curriculum import _common_major_ids
-from app.models.catalog import CourseCatalog
 from app.models.course import Course
 from app.models.curriculum import CurriculumItem
 from app.models.major import Major
@@ -102,15 +102,6 @@ def _user_courses(db: Session, user_id: int) -> list:
     )
 
 
-def _conditional_codes(db: Session) -> set:
-    rows = (
-        db.query(CourseCatalog.course_code)
-        .filter(CourseCatalog.is_conditional == True)  # noqa: E712
-        .all()
-    )
-    return {normalize_code(code) for (code,) in rows}
-
-
 def _planned_query(db: Session, user_id: int):
     return db.query(PlannedCourse).filter(PlannedCourse.user_id == user_id)
 
@@ -126,7 +117,7 @@ def get_goal(db: Session, user: User) -> GoalResponse:
     }
     analysis = analyze_goal(
         _user_courses(db, user.id),
-        _conditional_codes(db),
+        get_conditional_codes(db),
         user.target_gpa,
         total,
         required,
@@ -145,7 +136,7 @@ def get_goal(db: Session, user: User) -> GoalResponse:
 def save_goal(db: Session, user: User, data: GoalUpdate) -> GoalResponse:
     if data.total_credits is not None:
         attempts = best_attempts(
-            _user_courses(db, user.id), _conditional_codes(db)
+            _user_courses(db, user.id), get_conditional_codes(db)
         )
         earned = sum(c.credits for c in attempts if c.grade_point > 0)
         if data.total_credits < earned:

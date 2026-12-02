@@ -2,11 +2,12 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.crud.catalog import get_conditional_codes
 from app.crud.semester import get_semester, get_semesters
 from app.schemas.course import CourseResponse
 from app.schemas.gpa import GPASummary
 from app.schemas.semester import SemesterWithGPA
-from app.utils.gpa import calculate_gpa
+from app.utils.gpa import calculate_cumulative_gpa, calculate_gpa
 
 
 def get_semester_gpa(
@@ -59,7 +60,9 @@ def get_gpa_summary(db: Session, user_id: int) -> GPASummary:
             )
         )
 
-    cumulative_gpa, total_credits = calculate_gpa(all_courses)
+    cumulative_gpa, total_credits = calculate_cumulative_gpa(
+        all_courses, get_conditional_codes(db)
+    )
 
     return GPASummary(
         cumulative_gpa=cumulative_gpa,

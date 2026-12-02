@@ -6,7 +6,7 @@ from app.models.catalog import CourseCatalog
 from app.models.course import Course
 from app.models.semester import Semester
 from app.schemas.catalog import BulkAddCourses
-from app.utils.gpa import convert_score_to_letter_and_gpa
+from app.utils.gpa import convert_score_to_letter_and_gpa, normalize_code
 
 
 def get_catalog(db: Session, search: Optional[str] = None) -> List[CourseCatalog]:
@@ -20,6 +20,16 @@ def get_catalog(db: Session, search: Optional[str] = None) -> List[CourseCatalog
         )
 
     return query.order_by(CourseCatalog.course_code).all()
+
+
+def get_conditional_codes(db: Session) -> set:
+    """Mã các học phần điều kiện (không tính GPA), đã chuẩn hóa."""
+    rows = (
+        db.query(CourseCatalog.course_code)
+        .filter(CourseCatalog.is_conditional == True)  # noqa: E712
+        .all()
+    )
+    return {normalize_code(code) for (code,) in rows}
 
 
 def get_catalog_count(db: Session) -> int:

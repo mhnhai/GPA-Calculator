@@ -63,7 +63,6 @@ class GoalResponse(BaseModel):
     max_gpa: Optional[float]
     improvements: List[GoalCourse]
     improved_max_gpa: Optional[float]
-    improvement_enough: Optional[bool]
     grade_options: List[GradeOption]
     default_grade: str
     remaining_courses: List[RemainingCourse]

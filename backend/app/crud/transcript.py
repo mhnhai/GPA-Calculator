@@ -164,7 +164,7 @@ def preview_transcript(db: Session, user_id: int, parsed: dict) -> TranscriptPre
         for course in semester.courses:
             if len(terms_by_code[course.course_code]) > 1:
                 course.warnings.append(
-                    "Môn này có ở nhiều học kỳ, GPA sẽ tính mọi lần học"
+                    "Môn này có ở nhiều học kỳ, GPA tích lũy chỉ tính lần điểm cao nhất"
                 )
 
     return TranscriptPreview(
