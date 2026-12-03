@@ -8,6 +8,7 @@ from app.models.curriculum import CurriculumItem
 from app.models.course_group import CourseGroup, MajorGroupRequirement
 from app.models.password_reset import PasswordResetOTP
 from app.models.planned_course import PlannedCourse
+from app.models.announcement import Announcement
 
 __all__ = [
     "User",
@@ -21,4 +22,5 @@ __all__ = [
     "MajorGroupRequirement",
     "PasswordResetOTP",
     "PlannedCourse",
+    "Announcement",
 ]

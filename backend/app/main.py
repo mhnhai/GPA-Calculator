@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.db.base import Base
 from app.db.session import SessionLocal, engine, get_db
 from app.models import (  # noqa: F401
+    Announcement,
     Cohort,
     Course,
     CourseCatalog,
@@ -20,6 +21,7 @@ from app.models import (  # noqa: F401
     User,
 )
 from app.routers import (
+    announcements,
     auth,
     catalog,
     cohorts,
@@ -96,6 +98,7 @@ app.include_router(majors.router)
 app.include_router(curriculum.router)
 app.include_router(transcripts.router)
 app.include_router(goals.router)
+app.include_router(announcements.router)
 
 
 @app.get("/")

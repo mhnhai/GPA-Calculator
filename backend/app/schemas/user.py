@@ -1,10 +1,11 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr
 
 from app.schemas.cohort import CohortResponse
 from app.schemas.major import MajorResponse
+from app.schemas.validators import Email, NewPassword, Username
 
 
 class UserBase(BaseModel):
@@ -16,7 +17,10 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str
+    # Ghi đè ở đây vì UserResponse kế thừa UserBase, không được siết quy tắc ở đó.
+    email: Email
+    username: Username
+    password: NewPassword
 
 
 class UserLogin(BaseModel):
@@ -27,14 +31,14 @@ class UserLogin(BaseModel):
 class UserUpdateProfile(BaseModel):
     """Chỉ cho phép sửa email và họ tên."""
 
-    email: Optional[EmailStr] = None
+    email: Optional[Email] = None
     full_name: Optional[str] = None
 
 
 class ChangePasswordRequest(BaseModel):
     old_password: str
-    new_password: str = Field(..., min_length=6)
-    confirm_password: str = Field(..., min_length=6)
+    new_password: NewPassword
+    confirm_password: str
 
 
 class UserResponse(UserBase):

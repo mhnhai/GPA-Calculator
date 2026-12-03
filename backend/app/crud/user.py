@@ -1,5 +1,6 @@
 from typing import Optional
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import get_password_hash, verify_password
@@ -56,7 +57,7 @@ def get_user_by_username(db: Session, username: str) -> Optional[User]:
 
 
 def get_user_by_email(db: Session, email: str) -> Optional[User]:
-    return db.query(User).filter(User.email == email).first()
+    return db.query(User).filter(func.lower(User.email) == email.lower()).first()
 
 
 def update_user_profile(

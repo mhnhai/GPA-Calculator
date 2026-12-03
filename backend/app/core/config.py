@@ -19,6 +19,9 @@ class Settings(BaseSettings):
         "http://localhost:3000,http://localhost:5173",
     )
 
+    # Khóa cho API quản trị (header X-Admin-Key). Để trống thì API quản trị bị tắt.
+    ADMIN_API_KEY: str = os.getenv("ADMIN_API_KEY", "")
+
     # Email / OTP reset password
     RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "")
     EMAIL_FROM: str = os.getenv("EMAIL_FROM", "GPA Calculator <onboarding@resend.dev>")

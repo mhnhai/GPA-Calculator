@@ -1,6 +1,8 @@
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
+
+from app.schemas.validators import Email, NewPassword
 
 
 class Token(BaseModel):
@@ -18,7 +20,7 @@ class TokenData(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    email: EmailStr
+    email: Email
 
 
 class ForgotPasswordResponse(BaseModel):
@@ -28,7 +30,7 @@ class ForgotPasswordResponse(BaseModel):
 
 
 class VerifyOTPRequest(BaseModel):
-    email: EmailStr
+    email: Email
     otp: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
@@ -40,5 +42,5 @@ class VerifyOTPResponse(BaseModel):
 
 class ResetPasswordRequest(BaseModel):
     reset_token: str
-    new_password: str = Field(..., min_length=6)
-    confirm_password: str = Field(..., min_length=6)
+    new_password: NewPassword
+    confirm_password: str

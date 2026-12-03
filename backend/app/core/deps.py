@@ -1,4 +1,7 @@
+import secrets
+
 from fastapi import Depends, HTTPException, status
+from fastapi.security import APIKeyHeader
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
@@ -32,3 +35,22 @@ async def get_current_user(
     if user is None:
         raise credentials_exception
     return user
+
+
+admin_key_header = APIKeyHeader(name="X-Admin-Key", auto_error=False)
+
+
+def require_admin_key(key: str | None = Depends(admin_key_header)) -> None:
+    """Chỉ cho phép request có đúng khóa quản trị ADMIN_API_KEY."""
+    if not settings.ADMIN_API_KEY:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Chức năng quản trị chưa được bật",
+        )
+    if not key or not secrets.compare_digest(
+        key.encode("utf-8"), settings.ADMIN_API_KEY.encode("utf-8")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Khóa quản trị không hợp lệ",
+        )
