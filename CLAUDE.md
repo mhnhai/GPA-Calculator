@@ -5,7 +5,7 @@ Giao diện, thông báo lỗi và docstring viết bằng tiếng Việt.
 
 ## 1. Tech Stack & Architecture
 
-- **Backend:** Python 3.11, FastAPI 0.104, SQLAlchemy 2.0 (dùng `db.query`), Pydantic 2, python-jose (JWT HS256), passlib/bcrypt, httpx (gửi email qua Resend).
+- **Backend:** Python 3.11, FastAPI 0.104, SQLAlchemy 2.0 (dùng `db.query`), Pydantic 2, python-jose (JWT HS256), passlib/bcrypt, httpx (gửi email qua Brevo).
 - **Frontend:** JavaScript (JSX), React 18, Vite 5, React Router 6, Axios, Tailwind 3, framer-motion, lucide-react, react-hot-toast.
 - **Database:** PostgreSQL (Supabase). Test dùng SQLite in-memory.
 - **Deploy:** backend trên Render (`rootDir: backend`), frontend trên Vercel (Root Directory `frontend`, cấu hình trên dashboard).
@@ -76,9 +76,9 @@ npm run preview
 - `package-lock.json` không có trong repo.
 
 **Biến môi trường**
-- Backend (`.env` hoặc môi trường, xem `core/config.py`): `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_ORIGINS` (phân tách bằng dấu phẩy), `RESEND_API_KEY`, `EMAIL_FROM`, `OTP_EXPIRE_MINUTES`, `RESET_TOKEN_EXPIRE_MINUTES`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`, `ADMIN_API_KEY` (khóa cho API quản trị, header `X-Admin-Key`; để trống thì tắt).
+- Backend (`.env` hoặc môi trường, xem `core/config.py`): `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_ORIGINS` (phân tách bằng dấu phẩy), `BREVO_API_KEY`, `EMAIL_FROM` (người gửi đã xác minh trên Brevo), `OTP_EXPIRE_MINUTES`, `RESET_TOKEN_EXPIRE_MINUTES`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`, `ADMIN_API_KEY` (khóa cho API quản trị, header `X-Admin-Key`; để trống thì tắt).
 - Frontend: `VITE_API_URL` (mặc định `http://localhost:8000`).
-- Không có `RESEND_API_KEY` thì OTP được in ra log.
+- Không có `BREVO_API_KEY` thì OTP được in ra log.
 
 ## 4. Code Conventions
 
