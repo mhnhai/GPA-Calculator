@@ -1,10 +1,19 @@
-"""Gửi email OTP qua Resend (fallback: in ra log khi chưa cấu hình API key)."""
+"""Gửi email OTP qua Brevo (fallback: in ra log khi chưa cấu hình API key)."""
 
 from __future__ import annotations
+
+import logging
+from email.utils import parseaddr
 
 import httpx
 
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email"
+DEFAULT_SENDER_NAME = "GPA Calculator"
+SEND_FAILED_MESSAGE = "Không gửi được email, vui lòng thử lại sau"
 
 
 def mask_email(email: str) -> str:
@@ -32,23 +41,39 @@ def send_otp_email(to_email: str, otp: str) -> None:
     </div>
     """
 
-    if not settings.RESEND_API_KEY:
-        print(f"[DEV EMAIL] To={to_email} OTP={otp} (chưa cấu hình RESEND_API_KEY)")
+    if not settings.BREVO_API_KEY:
+        print(f"[DEV EMAIL] To={to_email} OTP={otp} (chưa cấu hình BREVO_API_KEY)")
         return
 
-    response = httpx.post(
-        "https://api.resend.com/emails",
-        headers={
-            "Authorization": f"Bearer {settings.RESEND_API_KEY}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "from": settings.EMAIL_FROM,
-            "to": [to_email],
-            "subject": subject,
-            "html": html,
-        },
-        timeout=20.0,
-    )
+    # EMAIL_FROM dạng "Tên <dia-chi@mien.com>" hoặc chỉ địa chỉ email
+    sender_name, sender_email = parseaddr(settings.EMAIL_FROM)
+    if "@" not in sender_email:
+        logger.error("EMAIL_FROM chưa được cấu hình hoặc không hợp lệ")
+        raise RuntimeError(SEND_FAILED_MESSAGE)
+
+    try:
+        response = httpx.post(
+            BREVO_SEND_URL,
+            headers={
+                "api-key": settings.BREVO_API_KEY,
+                "Content-Type": "application/json",
+            },
+            json={
+                "sender": {
+                    "name": sender_name or DEFAULT_SENDER_NAME,
+                    "email": sender_email,
+                },
+                "to": [{"email": to_email}],
+                "subject": subject,
+                "htmlContent": html,
+            },
+            timeout=20.0,
+        )
+    except httpx.HTTPError as exc:
+        logger.error("Không kết nối được tới Brevo: %r", exc)
+        raise RuntimeError(SEND_FAILED_MESSAGE) from exc
+
     if response.status_code >= 400:
-        raise RuntimeError(f"Gửi email thất bại: {response.status_code} {response.text}")
+        # Chi tiết lỗi chỉ ghi vào log, không trả về cho người dùng
+        logger.error("Brevo từ chối gửi email: %s %s", response.status_code, response.text)
+        raise RuntimeError(SEND_FAILED_MESSAGE)

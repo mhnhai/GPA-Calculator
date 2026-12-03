@@ -60,12 +60,6 @@ def request_password_reset(db: Session, email: str) -> dict:
             wait = int(settings.OTP_RESEND_COOLDOWN_SECONDS - elapsed)
             raise ValueError(f"Vui lòng đợi {wait}s trước khi gửi lại OTP")
 
-    # Invalidate OTP cũ chưa dùng
-    db.query(PasswordResetOTP).filter(
-        PasswordResetOTP.user_id == user.id,
-        PasswordResetOTP.is_used == False,  # noqa: E712
-    ).update({"is_used": True})
-
     otp = _generate_otp()
     record = PasswordResetOTP(
         user_id=user.id,
@@ -76,9 +70,24 @@ def request_password_reset(db: Session, email: str) -> dict:
         is_used=False,
     )
     db.add(record)
+    # Lưu trước khi gửi để các yêu cầu đồng thời cũng bị thời gian chờ chặn
     db.commit()
 
-    send_otp_email(user.email, otp)
+    try:
+        send_otp_email(user.email, otp)
+    except RuntimeError:
+        # Gửi lỗi: bỏ OTP vừa tạo để người dùng thử lại được ngay
+        db.delete(record)
+        db.commit()
+        raise
+
+    # Gửi thành công mới vô hiệu các OTP cũ chưa dùng
+    db.query(PasswordResetOTP).filter(
+        PasswordResetOTP.user_id == user.id,
+        PasswordResetOTP.id != record.id,
+        PasswordResetOTP.is_used == False,  # noqa: E712
+    ).update({"is_used": True})
+    db.commit()
 
     return {
         "message": f"Đã gửi mã OTP tới email {mask_email(user.email)}",

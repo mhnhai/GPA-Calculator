@@ -7,7 +7,7 @@ import os
 # Phải set trước khi import app.* (Settings / engine đọc env lúc import)
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "pytest-secret-key-not-for-production"
-os.environ["RESEND_API_KEY"] = ""
+os.environ["BREVO_API_KEY"] = ""
 
 import pytest
 from fastapi import FastAPI
