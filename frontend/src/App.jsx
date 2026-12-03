@@ -10,6 +10,8 @@ import SemesterDetail from './pages/SemesterDetail';
 import GradeTable from './pages/GradeTable';
 import Goal from './pages/Goal';
 import Profile from './pages/Profile';
+import Announcements from './pages/Announcements';
+import Contact from './pages/Contact';
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -59,7 +61,9 @@ function App() {
         <Route path="semester/:id" element={<SemesterDetail />} />
         <Route path="goal" element={<Goal />} />
         <Route path="grade-table" element={<GradeTable />} />
+        <Route path="announcements" element={<Announcements />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="contact" element={<Contact />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

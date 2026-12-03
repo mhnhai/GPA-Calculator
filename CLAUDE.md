@@ -76,7 +76,7 @@ npm run preview
 - `package-lock.json` không có trong repo.
 
 **Biến môi trường**
-- Backend (`.env` hoặc môi trường, xem `core/config.py`): `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_ORIGINS` (phân tách bằng dấu phẩy), `RESEND_API_KEY`, `EMAIL_FROM`, `OTP_EXPIRE_MINUTES`, `RESET_TOKEN_EXPIRE_MINUTES`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`.
+- Backend (`.env` hoặc môi trường, xem `core/config.py`): `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_ORIGINS` (phân tách bằng dấu phẩy), `RESEND_API_KEY`, `EMAIL_FROM`, `OTP_EXPIRE_MINUTES`, `RESET_TOKEN_EXPIRE_MINUTES`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`, `ADMIN_API_KEY` (khóa cho API quản trị, header `X-Admin-Key`; để trống thì tắt).
 - Frontend: `VITE_API_URL` (mặc định `http://localhost:8000`).
 - Không có `RESEND_API_KEY` thì OTP được in ra log.
 
@@ -115,7 +115,7 @@ npm run preview
 - Bảng quy đổi điểm lặp ở 4 nơi, đổi thì sửa đủ: `backend/app/utils/gpa.py` (logic tính), `backend/app/routers/gpa.py` (`/grade-table`), `frontend/src/pages/SemesterDetail.jsx`, `frontend/src/pages/GradeTable.jsx`.
 - Mã hóa điểm **hiện không dùng**: `Course.score` là `Float`, `EncryptedFloat` không được model nào tham chiếu. `scripts/reencrypt_scores.py` và `sql/encrypt_course_scores.sql` là phần còn lại; `sql/revert_score_to_float.sql` đổi cột về kiểu số.
 - `SECRET_KEY` dùng để ký JWT; đổi key làm mọi token hết hiệu lực.
-- Không có phân quyền admin: các endpoint ghi của `cohorts`, `majors`, `curriculum` chỉ yêu cầu đăng nhập.
+- Không có vai trò admin cho tài khoản: các endpoint ghi của `cohorts`, `majors`, `curriculum` chỉ yêu cầu đăng nhập. Riêng `/api/announcements/admin` dùng `require_admin_key`.
 
 
 ## Quy tắc bắt buộc khi sửa code

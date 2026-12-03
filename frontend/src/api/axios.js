@@ -100,6 +100,13 @@ export const goalAPI = {
   deleteCourse: (code) => api.delete(`/api/goals/me/courses/${encodeURIComponent(code)}`),
 };
 
+// Announcement API (thông báo)
+export const announcementAPI = {
+  // Công khai, dùng ở trang đăng nhập.
+  getPublic: () => api.get('/api/announcements/public'),
+  getAll: () => api.get('/api/announcements/'),
+};
+
 // Transcript API (nhập bảng điểm PDF)
 export const transcriptAPI = {
   preview: (file) => {
