@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import notify from '../utils/notify';
 import { getErrorMessage } from '../utils/errors';
 import { Loader2 } from 'lucide-react';
+import PasswordInput from '../components/PasswordInput';
 import AuthShell from '../components/AuthShell';
 import AnnouncementCard from '../components/AnnouncementCard';
 import { announcementAPI } from '../api/axios';
@@ -121,12 +122,10 @@ function Login() {
               Quên mật khẩu?
             </Link>
           </div>
-          <input
+          <PasswordInput
             id="login-password"
-            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="input-field"
             name="password"
             autoComplete="current-password"
             placeholder="Nhập mật khẩu"

@@ -5,6 +5,7 @@ import notify from '../utils/notify';
 import { Loader2 } from 'lucide-react';
 import { Board, PageBody } from '../components/Board';
 import Spinner from '../components/Spinner';
+import PasswordInput from '../components/PasswordInput';
 import { getErrorMessage } from '../utils/errors';
 
 function Profile() {
@@ -161,10 +162,8 @@ function Profile() {
               <label htmlFor="old-password" className="field-label">
                 Mật khẩu cũ
               </label>
-              <input
+              <PasswordInput
                 id="old-password"
-                type="password"
-                className="input-field"
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
                 placeholder="Nhập mật khẩu hiện tại"
@@ -175,10 +174,8 @@ function Profile() {
               <label htmlFor="new-password" className="field-label">
                 Mật khẩu mới
               </label>
-              <input
+              <PasswordInput
                 id="new-password"
-                type="password"
-                className="input-field"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Ít nhất 6 ký tự"
@@ -189,10 +186,8 @@ function Profile() {
               <label htmlFor="confirm-password" className="field-label">
                 Nhập lại mật khẩu mới
               </label>
-              <input
+              <PasswordInput
                 id="confirm-password"
-                type="password"
-                className="input-field"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"

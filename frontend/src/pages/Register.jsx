@@ -6,6 +6,7 @@ import notify from '../utils/notify';
 import { Loader2 } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
 import Dropdown from '../components/Dropdown';
+import PasswordInput from '../components/PasswordInput';
 import { getErrorMessage } from '../utils/errors';
 
 function Required() {
@@ -243,13 +244,11 @@ function Register() {
           <label htmlFor="register-password" className="field-label">
             Mật khẩu<Required />
           </label>
-          <input
+          <PasswordInput
             id="register-password"
-            type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
-            className="input-field"
             placeholder="Ít nhất 6 ký tự"
             autoComplete="new-password"
             aria-required="true"
@@ -260,13 +259,11 @@ function Register() {
           <label htmlFor="register-confirm" className="field-label">
             Xác nhận mật khẩu<Required />
           </label>
-          <input
+          <PasswordInput
             id="register-confirm"
-            type="password"
             name="confirmPassword"
             value={formData.confirmPassword}
             onChange={handleChange}
-            className="input-field"
             placeholder="Nhập lại mật khẩu"
             autoComplete="new-password"
             aria-required="true"

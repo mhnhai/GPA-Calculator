@@ -444,7 +444,7 @@ function Goal() {
               <p id="goal-total-hint" className="mt-2 text-xs text-fg-muted">
                 {goal.default_total_credits === null
                   ? 'Không tính học phần điều kiện (*).'
-                  : `Theo ngành: ${goal.default_total_credits} tín chỉ, đã trừ học phần điều kiện (*). Để trống để dùng số này.`}
+                  : `Theo ngành: ${goal.default_total_credits} tín chỉ, đã trừ 24TC học phần điều kiện (*) bao gồm 8TC GDQP, 10TC AVCB, 3TC Thể chất, 3TC Tin học. (117 + 24 = 141TC)`}
               </p>
             </div>
           </div>

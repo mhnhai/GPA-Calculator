@@ -4,6 +4,7 @@ import { authAPI } from '../api/axios';
 import notify from '../utils/notify';
 import { Loader2 } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
+import PasswordInput from '../components/PasswordInput';
 import { getErrorMessage } from '../utils/errors';
 
 function ForgotPassword() {
@@ -167,10 +168,8 @@ function ForgotPassword() {
         <form onSubmit={handleResetPassword} className="space-y-4">
           <div>
             <label htmlFor="reset-password" className="field-label">Mật khẩu mới</label>
-            <input
+            <PasswordInput
               id="reset-password"
-              type="password"
-              className="input-field"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Ít nhất 6 ký tự"
@@ -180,10 +179,8 @@ function ForgotPassword() {
           </div>
           <div>
             <label htmlFor="reset-confirm" className="field-label">Xác nhận mật khẩu mới</label>
-            <input
+            <PasswordInput
               id="reset-confirm"
-              type="password"
-              className="input-field"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu"
